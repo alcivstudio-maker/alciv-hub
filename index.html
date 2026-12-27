@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALCIV — Sistem Rekapan Kegiatan, Konten &amp; Plan</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    // Konfigurasi tema kustom ALCIV: Ungu, Putih, dan Kuning
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            alciv: {
+              50: '#f5f0ff',
+              100: '#ebe0ff',
+              200: '#d7c2ff',
+              500: '#7c3aed',
+              600: '#6d28d9',
+              700: '#5b21b6',
+              800: '#4c1d95',
+              900: '#3b0764',
+            },
+            gold: {
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f6f4fb;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    .alciv-gradient {
+      background: linear-gradient(135deg, #4c1d95 0%, #5b21b6 45%, #7c3aed 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .alciv-gradient::before {
+      content: '';
+      position: absolute;
+      right: -50px;
+      top: -50px;
+      width: 190px;
+      height: 190px;
+      border-radius: 9999px;
+      background: rgba(250, 204, 21, 0.16);
+      pointer-events: none;
+    }
+
+    .alciv-gradient::after {
+      content: '';
+      position: absolute;
+      left: -40px;
+      bottom: -60px;
+      width: 150px;
+      height: 150px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    /* Scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c4b5fd;
+      border-radius: 999px;
+    }
+
+    /* Animasi modal & toast */
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ======================================================== -->
+  <!-- TOAST NOTIFICATION (Pengganti alert)                     -->
+  <!-- ======================================================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden transition-all duration-300 translate-y-4 opacity-0">
+    <div id="toastInner" class="flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl border text-sm font-medium bg-alciv-900 text-white border-gold-400/50">
+      <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-gold-400 shrink-0"></span>
+      <span id="toastText">Berhasil diproses</span>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- HALAMAN LOGIN BERBASIS ID                                -->
+  <!-- ======================================================== -->
+  <div id="loginScreen" class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 alciv-gradient">
+    <div class="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-purple-200/60 animate-pop-in">
+      <!-- Header Kartu Login -->
+      <div class="bg-alciv-900 px-6 py-7 text-center text-white relative">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-gold-400 text-alciv-900 mb-3">
+          Activity Hub
+        </span>
+        <h1 class="font-display font-extrabold text-3xl tracking-tight">
+          ALCIV <span class="text-gold-300">HUB</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-purple-200 mt-1.5">
+          Sistem Rekapan Kegiatan, Konten &amp; Plan Divisi
+        </p>
+        <div class="mt-5 h-1 w-24 mx-auto rounded-full bg-gold-400"></div>
+      </div>
+
+      <!-- Form Login -->
+      <form onsubmit="handleLogin(event)" class="p-6 sm:p-7 space-y-5">
+        <div>
+          <label for="loginIdInput" class="block text-xs font-bold uppercase tracking-wider text-alciv-800 mb-2">
+            ID Crew / Admin
+          </label>
+          <div class="relative">
+            <input
+              id="loginIdInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Contoh: ADMIN atau ALC-001"
+              class="w-full px-4 py-3.5 rounded-2xl border-2 border-purple-100 focus:border-alciv-600 focus:ring-4 focus:ring-alciv-100 outline-none text-sm font-semibold uppercase tracking-wide transition"
+            />
+          </div>
+          <p id="loginError" class="hidden text-xs font-semibold text-rose-600 mt-2"></p>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-2xl bg-alciv-600 hover:bg-alciv-700 text-white font-display font-bold text-sm shadow-lg shadow-alciv-600/25 transition active:scale-[0.98]"
+        >
+          Masuk ke Sistem
+        </button>
+
+        <!-- Panduan ID Demo yang bisa langsung diklik -->
+        <div class="pt-4 border-t border-slate-100 space-y-2.5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center">
+            Klik ID Demo untuk Masuk Cepat
+          </p>
+          <div id="demoIdContainer" class="flex flex-wrap gap-2 justify-center">
+            <!-- Dirender dinamis oleh JS -->
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <p class="relative z-10 text-xs text-purple-200 mt-6 text-center">
+      &copy; <span id="loginYear">2026</span> <strong class="text-gold-300">ALCIV</strong> — Seluruh data tersimpan lokal di browser.
+    </p>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- APLIKASI UTAMA (TAMPIL SETELAH LOGIN)                    -->
+  <!-- ======================================================== -->
+  <div id="mainApp" class="hidden flex-1 flex flex-col">
+
+    <!-- Header Atas -->
+    <header class="alciv-gradient text-white shadow-lg sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
+        <!-- Brand -->
+        <div>
+          <h1 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight leading-none">
+            ALCIV <span class="text-gold-300">ACTIVITY HUB</span>
+          </h1>
+          <p class="text-xs text-purple-100 mt-1">
+            Rekapan Kegiatan Per Divisi, Konten Diposting &amp; Plan
+          </p>
+        </div>
+
+        <!-- Info User Login & Tombol Keluar -->
+        <div class="flex items-center justify-between sm:justify-end gap-3 bg-alciv-900/45 backdrop-blur border border-white/15 rounded-2xl px-3.5 py-2">
+          <div class="text-left sm:text-right">
+            <div class="flex items-center gap-2">
+              <span id="headerUserName" class="text-sm font-bold text-white leading-tight">Owner / Admin</span>
+              <span id="headerUserRoleBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-gold-400 text-alciv-900">
+                ADMIN
+              </span>
+            </div>
+            <p id="headerUserId" class="text-[11px] font-mono text-purple-200 leading-tight mt-0.5">ID: ADMIN</p>
+          </div>
+          <button
+            type="button"
+            onclick="handleLogout()"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-rose-500 text-white text-xs font-semibold transition active:scale-95 shrink-0"
+            title="Keluar dari akun"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            <span class="hidden sm:inline">Keluar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bar Navigasi 4 Divisi Utama -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4 relative z-10">
+        <div id="divisionNav" class="flex items-center gap-2 overflow-x-auto pb-1">
+          <!-- Dirender dinamis oleh JS -->
+        </div>
+      </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- Bar Sub-Halaman & Filter Bulan -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white p-3 sm:p-4 rounded-3xl shadow-sm border border-purple-100">
+        <!-- Tombol Sub-Halaman -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="subTabBtnActivities"
+            type="button"
+            onclick="switchSubTab('activities')"
+            class="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition bg-alciv-700 text-gold-300 shadow"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <span>Rekapan Kegiatan</span>
+          </button>
+
+          <button
+            id="subTabBtnContents"
+            type="button"
+            onclick="switchSubTab('contents')"
+            class="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition bg-alciv-50 text-alciv-700 hover:bg-alciv-100"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Konten Diposting</span>
+          </button>
+
+          <button
+            id="subTabBtnPlans"
+            type="button"
+            onclick="switchSubTab('plans')"
+            class="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition bg-alciv-50 text-alciv-700 hover:bg-alciv-100"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Plan Divisi</span>
+          </button>
+
+          <!-- Khusus ADMIN: Kelola ID Crew -->
+          <button
+            id="subTabBtnCrewManage"
+            type="button"
+            onclick="switchSubTab('crewManage')"
+            class="hidden items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition bg-alciv-50 text-alciv-700 hover:bg-alciv-100"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Kelola ID Crew</span>
+          </button>
+        </div>
+
+        <!-- Filter Bulan Global -->
+        <div class="flex items-center gap-2 self-start lg:self-auto">
+          <label for="globalMonthFilter" class="text-xs font-bold text-slate-500 whitespace-nowrap">Filter Bulan:</label>
+          <select
+            id="globalMonthFilter"
+            onchange="renderAllActiveViews()"
+            class="px-3.5 py-2 rounded-xl border border-purple-200 bg-alciv-50 text-alciv-900 text-xs font-bold outline-none focus:border-alciv-600 transition"
+          >
+            <option value="ALL">Semua Bulan</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SUB-HALAMAN 1: REKAPAN KEGIATAN                          -->
+      <!-- ======================================================== -->
+      <section id="viewActivities" class="space-y-6">
+
+        <!-- Kartu Ringkasan -->
+        <div id="activitySummaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Dirender dinamis (Nilai Project hanya untuk ADMIN) -->
+        </div>
+
+        <!-- Form Input On-Duty (Untuk Crew & Admin) + Buat Kegiatan (Khusus Admin) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Form Input On-Duty -->
+          <div id="onDutyFormCard" class="lg:col-span-12 bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
+            <div class="px-5 py-4 bg-alciv-50 border-b border-purple-100 flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-display font-bold text-alciv-900 text-base sm:text-lg">Input On-Duty Kegiatan</h2>
+                <p class="text-xs text-slate-500">Pilih kegiatan Admin agar nama Anda langsung terhubung, atau tambah kegiatan baru.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gold-400 text-alciv-900 shrink-0">
+                ON-DUTY
+              </span>
+            </div>
+            <form onsubmit="submitOnDuty(event)" class="p-5 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Divisi</label>
+                  <select
+                    id="odDivision"
+                    onchange="populateOnDutyActivityDropdown()"
+                    required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 focus:ring-2 focus:ring-alciv-100 outline-none text-sm font-medium bg-white transition"
+                  ></select>
+                </div>
+                <div class="sm:col-span-1 lg:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Kegiatan</label>
+                  <select
+                    id="odActivitySelect"
+                    onchange="toggleNewActivityNameInput()"
+                    required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 focus:ring-2 focus:ring-alciv-100 outline-none text-sm bg-white transition"
+                  ></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal On-Duty</label>
+                  <input
+                    id="odDate"
+                    type="date"
+                    required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 focus:ring-2 focus:ring-alciv-100 outline-none text-sm transition"
+                  />
+                </div>
+              </div>
+
+              <!-- Muncul hanya jika pilih "+ Tambah Nama Kegiatan Baru" -->
+              <div id="odNewActivityWrapper" class="hidden">
+                <label class="block text-xs font-bold text-alciv-700 mb-1.5">Nama Kegiatan Baru</label>
+                <input
+                  id="odNewActivityName"
+                  type="text"
+                  placeholder="Ketik nama kegiatan baru (akan menunggu validasi Admin)..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border-2 border-gold-400 bg-gold-300/10 focus:border-alciv-600 outline-none text-sm font-medium transition"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+                <div class="sm:col-span-8">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Peran / Catatan (Opsional)</label>
+                  <input
+                    id="odRoleNote"
+                    type="text"
+                    placeholder="Contoh: Fotografer, Operator vMix, Editor, Admin Lapangan"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 focus:ring-2 focus:ring-alciv-100 outline-none text-sm transition"
+                  />
+                </div>
+                <div class="sm:col-span-4">
+                  <button
+                    type="submit"
+                    class="w-full py-2.5 px-4 rounded-xl bg-alciv-600 hover:bg-alciv-700 text-white font-bold text-sm shadow-sm transition active:scale-[0.98]"
+                  >
+                    + Simpan On-Duty
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Tabel Rekapan Kegiatan -->
+        <div class="bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
+          <div class="px-5 py-4 border-b border-purple-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h3 class="font-display font-bold text-alciv-900 text-lg">
+                Daftar Rekapan Kegiatan
+                <span id="activeDivisionLabelAct" class="text-alciv-600 text-sm font-semibold ml-1">(Semua Divisi)</span>
+              </h3>
+              <p class="text-xs text-slate-500">Data kegiatan dan crew on-duty terintegrasi otomatis.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Tombol Khusus Admin: Buat Kegiatan -->
+              <button
+                id="btnAdminCreateActivity"
+                type="button"
+                onclick="openActivityModal()"
+                class="hidden items-center gap-1.5 px-4 py-2 rounded-xl bg-alciv-800 hover:bg-alciv-900 text-gold-300 text-xs font-bold shadow-sm transition active:scale-95"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                Buat Kegiatan Admin
+              </button>
+              <button
+                type="button"
+                onclick="exportActivitiesCSV()"
+                class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gold-400 hover:bg-gold-500 text-alciv-900 text-xs font-bold shadow-sm transition active:scale-95"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead id="activitiesTableHead">
+                <!-- Dirender dinamis (kolom Nilai Project HANYA untuk ADMIN) -->
+              </thead>
+              <tbody id="activitiesTableBody" class="divide-y divide-purple-50 text-xs sm:text-sm">
+                <!-- Dirender dinamis oleh JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- SUB-HALAMAN 2: KONTEN DIPOSTING PER DIVISI               -->
+      <!-- ======================================================== -->
+      <section id="viewContents" class="hidden space-y-6">
+        <!-- Form Tambah Konten -->
+        <div class="bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
+          <div class="px-5 py-4 bg-alciv-50 border-b border-purple-100">
+            <h2 class="font-display font-bold text-alciv-900 text-lg">Tambah Konten Diposting</h2>
+            <p class="text-xs text-slate-500">Catat setiap konten yang telah tayang per divisi dan platform.</p>
+          </div>
+          <form onsubmit="submitContent(event)" class="p-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Divisi</label>
+                <select id="ctDivision" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm bg-white"></select>
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Judul Konten</label>
+                <input id="ctTitle" type="text" required placeholder="Contoh: Aftermovie Final Futsal 2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Platform</label>
+                <select id="ctPlatform" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm bg-white">
+                  <option value="Instagram Reels">Instagram Reels</option>
+                  <option value="Instagram Feed">Instagram Feed</option>
+                  <option value="TikTok">TikTok</option>
+                  <option value="YouTube">YouTube</option>
+                  <option value="Story">Story</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Posting</label>
+                <input id="ctDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Link Konten (Opsional)</label>
+                <input id="ctLink" type="url" placeholder="https://instagram.com/reel/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Keterangan / PIC</label>
+                <input id="ctNote" type="text" placeholder="PIC / catatan singkat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+              </div>
+              <div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-alciv-600 hover:bg-alciv-700 text-white font-bold text-sm shadow-sm transition active:scale-[0.98]">
+                  + Simpan Konten
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Daftar Konten -->
+        <div class="bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
+          <div class="px-5 py-4 border-b border-purple-100 flex items-center justify-between">
+            <h3 class="font-display font-bold text-alciv-900 text-lg">
+              Arsip Konten Diposting
+              <span id="activeDivisionLabelCt" class="text-alciv-600 text-sm font-semibold ml-1">(Semua Divisi)</span>
+            </h3>
+            <span id="contentCountBadge" class="px-3 py-1 rounded-full bg-alciv-100 text-alciv-800 text-xs font-bold">0 Konten</span>
+          </div>
+          <div id="contentsGrid" class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Dirender dinamis oleh JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- SUB-HALAMAN 3: PLAN DIVISI                               -->
+      <!-- ======================================================== -->
+      <section id="viewPlans" class="hidden space-y-6">
+        <!-- Form Tambah Plan -->
+        <div class="bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
+          <div class="px-5 py-4 bg-alciv-50 border-b border-purple-100">
+            <h2 class="font-display font-bold text-alciv-900 text-lg">Tambah Plan / Agenda Divisi</h2>
+            <p class="text-xs text-slate-500">Rencanakan agenda produksi, liputan, dan target konten tiap divisi.</p>
+          </div>
+          <form onsubmit="submitPlan(event)" class="p-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Divisi</label>
+                <select id="plDivision" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm bg-white"></select>
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Judul Plan / Agenda</label>
+                <input id="plTitle" type="text" required placeholder="Contoh: Technical Meeting Liga Futsal Pelajar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Target Tanggal</label>
+                <input id="plDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">PIC</label>
+                <input id="plPic" type="text" placeholder="Nama penanggung jawab" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Awal</label>
+                <select id="plStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm bg-white">
+                  <option value="Planned">Planned</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Done">Done</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan</label>
+                <input id="plNote" type="text" placeholder="Catatan singkat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+              </div>
+              <div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-alciv-600 hover:bg-alciv-700 text-white font-bold text-sm shadow-sm transition active:scale-[0.98]">
+                  + Tambah Plan
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Daftar Plan -->
+        <div class="bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
+          <div class="px-5 py-4 border-b border-purple-100 flex items-center justify-between">
+            <h3 class="font-display font-bold text-alciv-900 text-lg">
+              Daftar Plan Divisi
+              <span id="activeDivisionLabelPl" class="text-alciv-600 text-sm font-semibold ml-1">(Semua Divisi)</span>
+            </h3>
+            <span id="planCountBadge" class="px-3 py-1 rounded-full bg-gold-300/60 text-alciv-900 text-xs font-bold">0 Plan</span>
+          </div>
+          <div id="plansListContainer" class="divide-y divide-purple-50">
+            <!-- Dirender dinamis oleh JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- SUB-HALAMAN 4: KELOLA ID CREW (KHUSUS ADMIN)             -->
+      <!-- ======================================================== -->
+      <section id="viewCrewManage" class="hidden space-y-6">
+        <div class="bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
+          <div class="px-5 py-4 bg-alciv-50 border-b border-purple-100">
+            <h2 class="font-display font-bold text-alciv-900 text-lg">Tambah ID Crew Baru</h2>
+            <p class="text-xs text-slate-500">Buat ID unik agar crew dapat login dan menginput kegiatan on-duty mereka.</p>
+          </div>
+          <form onsubmit="submitNewCrew(event)" class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">ID Crew (unik)</label>
+              <input id="cmId" type="text" required placeholder="Misal: ALC-005" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm font-mono uppercase" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap Crew</label>
+              <input id="cmName" type="text" required placeholder="Nama crew" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Posisi / Divisi Utama</label>
+              <input id="cmRoleLabel" type="text" placeholder="Contoh: Fotografer / ALCIV SPORT" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+            </div>
+            <div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-alciv-800 hover:bg-alciv-900 text-gold-300 font-bold text-sm shadow-sm transition active:scale-[0.98]">
+                + Tambah Crew
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
+          <div class="px-5 py-4 border-b border-purple-100">
+            <h3 class="font-display font-bold text-alciv-900 text-lg">Daftar ID Crew &amp; Admin Terdaftar</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-alciv-800 text-white text-[11px] uppercase tracking-wider">
+                  <th class="py-3 px-4">ID Login</th>
+                  <th class="py-3 px-4">Nama</th>
+                  <th class="py-3 px-4">Posisi / Divisi</th>
+                  <th class="py-3 px-4 text-center">Role</th>
+                  <th class="py-3 px-4 text-center w-24">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="crewManageTableBody" class="divide-y divide-purple-50 text-xs sm:text-sm">
+                <!-- Dirender dinamis oleh JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-5 text-center text-xs text-slate-400">
+      &copy; <span id="footerYear">2026</span> <strong class="text-alciv-700">ALCIV</strong> — Sistem Rekapan Kegiatan, Konten &amp; Plan
+    </footer>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: BUAT / EDIT KEGIATAN (KHUSUS ADMIN)               -->
+  <!-- ======================================================== -->
+  <div id="activityModal" class="fixed inset-0 z-50 hidden bg-alciv-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-pop-in">
+      <div class="px-6 py-4 bg-alciv-800 text-white flex items-center justify-between">
+        <h3 id="activityModalTitle" class="font-display font-bold text-lg">Buat Kegiatan Baru</h3>
+        <button type="button" onclick="closeActivityModal()" class="text-purple-200 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="submitAdminActivity(event)" class="p-6 space-y-4">
+        <input type="hidden" id="amId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Divisi</label>
+            <select id="amDivision" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Pelaksanaan</label>
+            <input id="amDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Kegiatan</label>
+          <input id="amName" type="text" required placeholder="Contoh: Turnamen Futsal Pelajar Cup" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Lokasi / Klien</label>
+            <input id="amLocation" type="text" placeholder="Contoh: GOR Remaja / PT ABC" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-alciv-800 mb-1.5">Nilai Project (Rp) — Rahasia Admin</label>
+            <input id="amValue" type="number" min="0" value="0" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-gold-400 bg-gold-300/10 focus:border-alciv-600 outline-none text-sm font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Kegiatan</label>
+          <select id="amStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm bg-white font-semibold">
+            <option value="Selesai">Selesai</option>
+            <option value="Berjalan">Berjalan</option>
+            <option value="Terjadwal">Terjadwal</option>
+            <option value="Menunggu Validasi Admin">Menunggu Validasi Admin</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeActivityModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-alciv-600 hover:bg-alciv-700 text-white text-xs font-bold shadow-sm transition">
+            Simpan Kegiatan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: HUBUNGKAN ENTRI CREW KE KEGIATAN ADMIN            -->
+  <!-- ======================================================== -->
+  <div id="mergeModal" class="fixed inset-0 z-50 hidden bg-alciv-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-pop-in">
+      <div class="px-6 py-4 bg-alciv-800 text-white flex items-center justify-between">
+        <h3 class="font-display font-bold text-base">Hubungkan ke Kegiatan Admin</h3>
+        <button type="button" onclick="closeMergeModal()" class="text-purple-200 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="confirmMergeActivity(event)" class="p-6 space-y-4">
+        <input type="hidden" id="mmSourceId" />
+        <div class="p-3.5 rounded-2xl bg-alciv-50 border border-purple-200 text-xs">
+          <p class="text-slate-500">Entri Crew yang akan digabungkan:</p>
+          <p id="mmSourceName" class="font-bold text-alciv-900 text-sm mt-0.5">-</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Kegiatan Admin Tujuan</label>
+          <select id="mmTargetSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm bg-white"></select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeMergeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gold-400 hover:bg-gold-500 text-alciv-900 text-xs font-bold shadow-sm">Hubungkan Sekarang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ========================================================
+    // KONSTANTA & KUNCI LOCALSTORAGE
+    // ========================================================
+    const DIVISIONS = [
+      'ALCIV STUDIO',
+      'ALCIV SPORT',
+      'ALCIV FUTSAL CHAMPIONSHIP',
+      'SKENA SEKOLAHAN'
+    ];
+
+    const KEYS = {
+      users: 'alciv_hub_users_v1',
+      activities: 'alciv_hub_activities_v1',
+      contents: 'alciv_hub_contents_v1',
+      plans: 'alciv_hub_plans_v1',
+      session: 'alciv_hub_session_v1'
+    };
+
+    // Data awal (seed) realistis agar aplikasi langsung hidup
+    const SEED_USERS = [
+      { id: 'ADMIN', name: 'Owner / Admin Alciv', role: 'admin', label: 'Owner & Finance' },
+      { id: 'ALC-001', name: 'Ninda', role: 'crew', label: 'Creative & Social Media' },
+      { id: 'ALC-002', name: 'Rama', role: 'crew', label: 'Videographer / Editor' },
+      { id: 'ALC-003', name: 'Diki', role: 'crew', label: 'Fotografer Lapangan' },
+      { id: 'ALC-004', name: 'Salsa', role: 'crew', label: 'Admin & Event Crew' }
+    ];
+
+    const SEED_ACTIVITIES = [
+      {
+        id: 'act-1',
+        division: 'ALCIV STUDIO',
+        name: 'Prewedding & Cinematic Teaser Raka & Maya',
+        date: '2026-12-06',
+        location: 'Taman Kota & Studio Alciv',
+        projectValue: 4500000,
+        status: 'Selesai',
+        createdBy: 'ADMIN',
+        crews: [
+          { crewId: 'ALC-002', name: 'Rama', date: '2026-12-06', role: 'Videographer' },
+          { crewId: 'ALC-003', name: 'Diki', date: '2026-12-06', role: 'Fotografer' }
+        ]
+      },
+      {
+        id: 'act-2',
+        division: 'ALCIV SPORT',
+        name: 'Liputan Final Mini Soccer Cup Riau',
+        date: '2026-12-13',
+        location: 'Lapangan Garuda Arena',
+        projectValue: 3200000,
+        status: 'Selesai',
+        createdBy: 'ADMIN',
+        crews: [
+          { crewId: 'ALC-003', name: 'Diki', date: '2026-12-13', role: 'Sport Photographer' },
+          { crewId: 'ALC-001', name: 'Ninda', date: '2026-12-13', role: 'Live Story IG' }
+        ]
+      },
+      {
+        id: 'act-3',
+        division: 'ALCIV FUTSAL CHAMPIONSHIP',
+        name: 'AFC Series 4 — Babak Penyisihan & Final',
+        date: '2026-12-20',
+        location: 'GOR Remaja Pekanbaru',
+        projectValue: 12500000,
+        status: 'Berjalan',
+        createdBy: 'ADMIN',
+        crews: [
+          { crewId: 'ALC-002', name: 'Rama', date: '2026-12-20', role: 'Operator vMix' },
+          { crewId: 'ALC-004', name: 'Salsa', date: '2026-12-20', role: 'Registrasi & Admin Lapangan' }
+        ]
+      },
+      {
+        id: 'act-4',
+        division: 'SKENA SEKOLAHAN',
+        name: 'Pentas Seni & Closing Classmeet SMAN 2',
+        date: '2026-12-18',
+        location: 'Lapangan SMAN 2',
+        projectValue: 2800000,
+        status: 'Selesai',
+        createdBy: 'ADMIN',
+        crews: [
+          { crewId: 'ALC-001', name: 'Ninda', date: '2026-12-18', role: 'Host & Reels' }
+        ]
+      },
+      {
+        id: 'act-5',
+        division: 'ALCIV SPORT',
+        name: 'Shoot Highlight Sparring Basket Pelajar',
+        date: '2026-12-24',
+        location: 'Indoor Hall B',
+        projectValue: 0,
+        status: 'Menunggu Validasi Admin',
+        createdBy: 'ALC-003',
+        crews: [
+          { crewId: 'ALC-003', name: 'Diki', date: '2026-12-24', role: 'Kamera Lapangan' }
+        ]
+      }
+    ];
+
+    const SEED_CONTENTS = [
+      {
+        id: 'ct-1',
+        division: 'ALCIV STUDIO',
+        title: 'Teaser Prewedding Raka & Maya',
+        platform: 'Instagram Reels',
+        date: '2026-12-08',
+        link: 'https://instagram.com',
+        note: 'Color grading warm cinematic — PIC Rama',
+        createdBy: 'ALC-002'
+      },
+      {
+        id: 'ct-2',
+        division: 'ALCIV SPORT',
+        title: 'Gol Terbaik Mini Soccer Cup Riau',
+        platform: 'TikTok',
+        date: '2026-12-15',
+        link: 'https://tiktok.com',
+        note: 'Tembus 12K views — PIC Ninda',
+        createdBy: 'ALC-001'
+      },
+      {
+        id: 'ct-3',
+        division: 'ALCIV FUTSAL CHAMPIONSHIP',
+        title: 'Aftermovie Day 1 AFC Series 4',
+        platform: 'YouTube',
+        date: '2026-12-21',
+        link: 'https://youtube.com',
+        note: 'Highlight full pertandingan — PIC Rama',
+        createdBy: 'ALC-002'
+      },
+      {
+        id: 'ct-4',
+        division: 'SKENA SEKOLAHAN',
+        title: 'Recap Seru Classmeet SMAN 2',
+        platform: 'Instagram Reels',
+        date: '2026-12-19',
+        link: 'https://instagram.com',
+        note: 'Collab dengan akun OSIS — PIC Ninda',
+        createdBy: 'ALC-001'
+      }
+    ];
+
+    const SEED_PLANS = [
+      {
+        id: 'pl-1',
+        division: 'ALCIV STUDIO',
+        title: 'Promo Paket Foto Katalog UMKM Januari',
+        date: '2027-01-05',
+        pic: 'Ninda',
+        status: 'Planned',
+        note: 'Siapkan desain feed & pricelist baru'
+      },
+      {
+        id: 'pl-2',
+        division: 'ALCIV SPORT',
+        title: 'Liputan Turnamen Badmintoon Open',
+        date: '2027-01-12',
+        pic: 'Diki',
+        status: 'In Progress',
+        note: 'Koordinasi akses fotografer pinggir lapangan'
+      },
+      {
+        id: 'pl-3',
+        division: 'ALCIV FUTSAL CHAMPIONSHIP',
+        title: 'Technical Meeting & Drawing AFC Series 5',
+        date: '2027-01-18',
+        pic: 'Salsa',
+        status: 'Planned',
+        note: 'Konfirmasi 32 tim sekolah'
+      },
+      {
+        id: 'pl-4',
+        division: 'SKENA SEKOLAHAN',
+        title: 'Roadshow Konten Profil Sekolah Batch 2',
+        date: '2027-01-22',
+        pic: 'Ninda',
+        status: 'Planned',
+        note: 'Target 5 SMA/SMK'
+      }
+    ];
+
+    // State Aktif
+    let currentUser = null;
+    let selectedDivision = 'ALL';
+    let activeSubTab = 'activities';
+
+    // ========================================================
+    // HELPER DATA & FORMAT
+    // ========================================================
+    function loadLS(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) {
+          localStorage.setItem(key, JSON.stringify(fallback));
+          return JSON.parse(JSON.stringify(fallback));
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function saveLS(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(Number(num) || 0));
+    }
+
+    function formatDateID(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return dateStr;
+      return new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      }).format(d);
+    }
+
+    function getMonthKey(dateStr) {
+      return dateStr ? String(dateStr).slice(0, 7) : '';
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || ym.length < 7) return ym;
+      const [y, m] = ym.split('-');
+      const d = new Date(Number(y), Number(m) - 1, 1);
+      return new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(d);
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now - offset).toISOString().slice(0, 10);
+    }
+
+    // Toast
+    let toastTimeout = null;
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toastText');
+      const dot = document.getElementById('toastDot');
+      text.textContent = msg;
+      dot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${isError ? 'bg-rose-400' : 'bg-gold-400'}`;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => toast.classList.remove('translate-y-4', 'opacity-0'));
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2800);
+    }
+
+    function isAdmin() {
+      return currentUser && currentUser.role === 'admin';
+    }
+
+    // ========================================================
+    // LOGIN & SESSION
+    // ========================================================
+    function renderDemoLoginChips() {
+      const users = loadLS(KEYS.users, SEED_USERS);
+      const container = document.getElementById('demoIdContainer');
+      container.innerHTML = users.map(u => {
+        const isAdm = u.role === 'admin';
+        const style = isAdm
+          ? 'bg-gold-400 text-alciv-900 border-gold-500 hover:bg-gold-300'
+          : 'bg-alciv-50 text-alciv-800 border-purple-200 hover:bg-alciv-100';
+        return `
+          <button
+            type="button"
+            onclick="quickLogin('${escapeHtml(u.id)}')"
+            class="px-3 py-1.5 rounded-xl border text-[11px] font-bold transition active:scale-95 ${style}"
+          >
+            ${escapeHtml(u.id)} · ${escapeHtml(u.name.split(' ')[0])}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function quickLogin(id) {
+      document.getElementById('loginIdInput').value = id;
+      performLogin(id);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const inputId = document.getElementById('loginIdInput').value.trim().toUpperCase();
+      performLogin(inputId);
+    }
+
+    function performLogin(id) {
+      const users = loadLS(KEYS.users, SEED_USERS);
+      const found = users.find(u => u.id.toUpperCase() === id.toUpperCase());
+      const errEl = document.getElementById('loginError');
+
+      if (!found) {
+        errEl.textContent = 'ID tidak ditemukan. Gunakan ADMIN atau ID Crew yang terdaftar.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      currentUser = found;
+      saveLS(KEYS.session, found);
+      enterMainApp();
+      showToast(`Selamat datang, ${found.name}!`);
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(KEYS.session);
+      currentUser = null;
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginIdInput').value = '';
+      renderDemoLoginChips();
+      showToast('Anda telah keluar.');
+    }
+
+    function enterMainApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+
+      document.getElementById('headerUserName').textContent = currentUser.name;
+      document.getElementById('headerUserId').textContent = `ID: ${currentUser.id}`;
+      const badge = document.getElementById('headerUserRoleBadge');
+      if (isAdmin()) {
+        badge.textContent = 'ADMIN';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-gold-400 text-alciv-900';
+        document.getElementById('subTabBtnCrewManage').classList.remove('hidden');
+        document.getElementById('subTabBtnCrewManage').classList.add('flex');
+        document.getElementById('btnAdminCreateActivity').classList.remove('hidden');
+        document.getElementById('btnAdminCreateActivity').classList.add('flex');
+      } else {
+        badge.textContent = 'CREW';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-alciv-100 text-alciv-900';
+        document.getElementById('subTabBtnCrewManage').classList.add('hidden');
+        document.getElementById('subTabBtnCrewManage').classList.remove('flex');
+        document.getElementById('btnAdminCreateActivity').classList.add('hidden');
+        document.getElementById('btnAdminCreateActivity').classList.remove('flex');
+        if (activeSubTab === 'crewManage') activeSubTab = 'activities';
+      }
+
+      populateDivisionSelects();
+      renderDivisionNav();
+      populateMonthFilter();
+      populateOnDutyActivityDropdown();
+      switchSubTab(activeSubTab);
+    }
+
+    // ========================================================
+    // NAVIGASI DIVISI & SUB-HALAMAN
+    // ========================================================
+    function renderDivisionNav() {
+      const nav = document.getElementById('divisionNav');
+      const items = ['ALL', ...DIVISIONS];
+      nav.innerHTML = items.map(div => {
+        const label = div === 'ALL' ? 'SEMUA DIVISI' : div;
+        const active = selectedDivision === div;
+        const cls = active
+          ? 'bg-gold-400 text-alciv-900 shadow-md'
+          : 'bg-white/10 text-purple-100 hover:bg-white/20 hover:text-white';
+        return `
+          <button
+            type="button"
+            onclick="selectDivision('${div}')"
+            class="px-4 py-2 rounded-2xl text-xs font-extrabold tracking-wide whitespace-nowrap transition active:scale-95 ${cls}"
+          >
+            ${escapeHtml(label)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDivision(div) {
+      selectedDivision = div;
+      renderDivisionNav();
+      const label = div === 'ALL' ? '(Semua Divisi)' : `(${div})`;
+      document.getElementById('activeDivisionLabelAct').textContent = label;
+      document.getElementById('activeDivisionLabelCt').textContent = label;
+      document.getElementById('activeDivisionLabelPl').textContent = label;
+
+      // Sinkronkan default dropdown form ke divisi yang sedang dipilih
+      if (div !== 'ALL') {
+        document.getElementById('odDivision').value = div;
+        document.getElementById('ctDivision').value = div;
+        document.getElementById('plDivision').value = div;
+        populateOnDutyActivityDropdown();
+      }
+      renderAllActiveViews();
+    }
+
+    function switchSubTab(tab) {
+      activeSubTab = tab;
+      const views = {
+        activities: document.getElementById('viewActivities'),
+        contents: document.getElementById('viewContents'),
+        plans: document.getElementById('viewPlans'),
+        crewManage: document.getElementById('viewCrewManage')
+      };
+      const btns = {
+        activities: document.getElementById('subTabBtnActivities'),
+        contents: document.getElementById('subTabBtnContents'),
+        plans: document.getElementById('subTabBtnPlans'),
+        crewManage: document.getElementById('subTabBtnCrewManage')
+      };
+
+      Object.keys(views).forEach(k => {
+        if (k === tab) {
+          views[k].classList.remove('hidden');
+          btns[k].className = btns[k].className
+            .replace('bg-alciv-50 text-alciv-700 hover:bg-alciv-100', '')
+            .replace('bg-alciv-700 text-gold-300 shadow', '') + ' bg-alciv-700 text-gold-300 shadow';
+        } else {
+          views[k].classList.add('hidden');
+          btns[k].className = btns[k].className
+            .replace('bg-alciv-700 text-gold-300 shadow', '')
+            .replace('bg-alciv-50 text-alciv-700 hover:bg-alciv-100', '') + ' bg-alciv-50 text-alciv-700 hover:bg-alciv-100';
+        }
+      });
+
+      renderAllActiveViews();
+    }
+
+    function populateDivisionSelects() {
+      const optionsHtml = DIVISIONS.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+      ['odDivision', 'ctDivision', 'plDivision', 'amDivision'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = optionsHtml;
+      });
+    }
+
+    function populateMonthFilter() {
+      const acts = loadLS(KEYS.activities, SEED_ACTIVITIES);
+      const cts = loadLS(KEYS.contents, SEED_CONTENTS);
+      const pls = loadLS(KEYS.plans, SEED_PLANS);
+      const monthsSet = new Set();
+      [...acts, ...cts, ...pls].forEach(item => {
+        const mk = getMonthKey(item.date);
+        if (mk) monthsSet.add(mk);
+      });
+      const sorted = [...monthsSet].sort().reverse();
+      const select = document.getElementById('globalMonthFilter');
+      const current = select.value || 'ALL';
+      select.innerHTML = '<option value="ALL">Semua Bulan</option>' +
+        sorted.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+      if (current === 'ALL' || sorted.includes(current)) {
+        select.value = current;
+      }
+    }
+
+    function renderAllActiveViews() {
+      renderActivitiesView();
+      renderContentsView();
+      renderPlansView();
+      if (isAdmin()) renderCrewManageView();
+    }
+
+    // ========================================================
+    // FITUR 3: REKAPAN KEGIATAN & INTEGRASI ON-DUTY
+    // ========================================================
+    function populateOnDutyActivityDropdown() {
+      const div = document.getElementById('odDivision').value;
+      const acts = loadLS(KEYS.activities, SEED_ACTIVITIES);
+      const divActs = acts.filter(a => a.division === div);
+
+      const select = document.getElementById('odActivitySelect');
+      let html = divActs.map(a =>
+        `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)} (${formatDateID(a.date)})</option>`
+      ).join('');
+      html += `<option value="__NEW__">+ Tambah Nama Kegiatan Baru</option>`;
+      select.innerHTML = html;
+      toggleNewActivityNameInput();
+    }
+
+    function toggleNewActivityNameInput() {
+      const val = document.getElementById('odActivitySelect').value;
+      const wrap = document.getElementById('odNewActivityWrapper');
+      const input = document.getElementById('odNewActivityName');
+      if (val === '__NEW__') {
+        wrap.classList.remove('hidden');
+        input.required = true;
+      } else {
+        wrap.classList.add('hidden');
+        input.required = false;
+      }
+    }
+
+    function submitOnDuty(e) {
+      e.preventDefault();
+      const div = document.getElementById('odDivision').value;
+      const selectedActId = document.getElementById('odActivitySelect').value;
+      const date = document.getElementById('odDate').value;
+      const roleNote = document.getElementById('odRoleNote').value.trim();
+
+      const acts = loadLS(KEYS.activities, SEED_ACTIVITIES);
+      const crewEntry = {
+        crewId: currentUser.id,
+        name: currentUser.name,
+        date: date,
+        role: roleNote || (isAdmin() ? 'Admin' : 'Crew')
+      };
+
+      if (selectedActId === '__NEW__') {
+        const newName = document.getElementById('odNewActivityName').value.trim();
+        if (!newName) return;
+        acts.unshift({
+          id: 'act-' + Date.now(),
+          division: div,
+          name: newName,
+          date: date,
+          location: '-',
+          projectValue: 0,
+          status: 'Menunggu Validasi Admin',
+          createdBy: currentUser.id,
+          crews: [crewEntry]
+        });
+        showToast('Kegiatan baru & On-Duty berhasil ditambahkan (Menunggu Validasi Admin).');
+      } else {
+        const target = acts.find(a => a.id === selectedActId);
+        if (target) {
+          if (!Array.isArray(target.crews)) target.crews = [];
+          target.crews.push(crewEntry);
+          showToast(`On-Duty Anda terhubung ke "${target.name}"!`);
+        }
+      }
+
+      saveLS(KEYS.activities, acts);
+      document.getElementById('odNewActivityName').value = '';
+      document.getElementById('odRoleNote').value = '';
+      populateMonthFilter();
+      populateOnDutyActivityDropdown();
+      renderActivitiesView();
+    }
+
+    function getFilteredActivities() {
+      const month = document.getElementById('globalMonthFilter').value || 'ALL';
+      return loadLS(KEYS.activities, SEED_ACTIVITIES).filter(a => {
+        const matchDiv = selectedDivision === 'ALL' || a.division === selectedDivision;
+        const matchMonth = month === 'ALL' || getMonthKey(a.date) === month;
+        return matchDiv && matchMonth;
+      });
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === 'Selesai') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      if (status === 'Berjalan') return 'bg-alciv-100 text-alciv-800 border-purple-200';
+      if (status === 'Terjadwal') return 'bg-sky-100 text-sky-800 border-sky-200';
+      return 'bg-gold-300/70 text-alciv-900 border-gold-400';
+    }
+
+    function renderActivitiesView() {
+      const data = getFilteredActivities();
+      const totalCrewsOnDuty = data.reduce((sum, a) => sum + (Array.isArray(a.crews) ? a.crews.length : 0), 0);
+      const pendingCount = data.filter(a => a.status === 'Menunggu Validasi Admin').length;
+      const totalValue = data.reduce((sum, a) => sum + (Number(a.projectValue) || 0), 0);
+
+      // Kartu Ringkasan — Total Nilai Project HANYA untuk ADMIN
+      const cardsEl = document.getElementById('activitySummaryCards');
+      if (isAdmin()) {
+        cardsEl.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4';
+        cardsEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-5 border border-purple-100 shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Kegiatan</p>
+            <p class="font-display font-extrabold text-2xl text-alciv-900 mt-1">${data.length}</p>
+          </div>
+          <div class="bg-white rounded-3xl p-5 border border-purple-100 shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Crew On-Duty</p>
+            <p class="font-display font-extrabold text-2xl text-alciv-700 mt-1">${totalCrewsOnDuty} Orang</p>
+          </div>
+          <div class="bg-white rounded-3xl p-5 border border-purple-100 shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Menunggu Validasi</p>
+            <p class="font-display font-extrabold text-2xl text-amber-600 mt-1">${pendingCount} Entri</p>
+          </div>
+          <div class="bg-gradient-to-br from-alciv-800 to-alciv-600 text-white rounded-3xl p-5 shadow-md">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-gold-300">Total Nilai Project</p>
+            <p class="font-display font-extrabold text-xl sm:text-2xl text-white mt-1">${formatRupiah(totalValue)}</p>
+          </div>
+        `;
+      } else {
+        cardsEl.className = 'grid grid-cols-1 sm:grid-cols-3 gap-4';
+        cardsEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-5 border border-purple-100 shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Kegiatan</p>
+            <p class="font-display font-extrabold text-2xl text-alciv-900 mt-1">${data.length}</p>
+          </div>
+          <div class="bg-white rounded-3xl p-5 border border-purple-100 shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Crew On-Duty</p>
+            <p class="font-display font-extrabold text-2xl text-alciv-700 mt-1">${totalCrewsOnDuty} Orang</p>
+          </div>
+          <div class="bg-white rounded-3xl p-5 border border-purple-100 shadow-sm">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Menunggu Validasi</p>
+            <p class="font-display font-extrabold text-2xl text-amber-600 mt-1">${pendingCount} Entri</p>
+          </div>
+        `;
+      }
+
+      // Header Tabel — Kolom Nilai Project & Aksi Admin HANYA untuk ADMIN
+      const thead = document.getElementById('activitiesTableHead');
+      thead.innerHTML = `
+        <tr class="bg-alciv-800 text-white text-[11px] uppercase tracking-wider">
+          <th class="py-3.5 px-4">Tanggal</th>
+          <th class="py-3.5 px-4">Divisi</th>
+          <th class="py-3.5 px-4">Nama Kegiatan</th>
+          <th class="py-3.5 px-4">Daftar Crew On-Duty</th>
+          ${isAdmin() ? '<th class="py-3.5 px-4 text-right">Nilai Project</th>' : ''}
+          <th class="py-3.5 px-4 text-center">Status</th>
+          ${isAdmin() ? '<th class="py-3.5 px-4 text-center">Aksi Admin</th>' : ''}
+        </tr>
+      `;
+
+      // Body Tabel
+      const tbody = document.getElementById('activitiesTableBody');
+      if (data.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${isAdmin() ? 7 : 5}" class="py-12 px-4 text-center text-slate-400 text-sm">
+              Belum ada data kegiatan pada divisi &amp; bulan ini.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = data.map((a, idx) => {
+        const crewsHtml = (a.crews && a.crews.length > 0)
+          ? a.crews.map(c => `
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-alciv-50 border border-purple-200 text-[11px] text-alciv-900 mr-1 mb-1">
+                <strong>${escapeHtml(c.name)}</strong>
+                <span class="text-slate-500">(${escapeHtml(c.role || '-')})</span>
+              </span>
+            `).join('')
+          : '<span class="text-xs text-slate-400 italic">Belum ada crew</span>';
+
+        const isPending = a.status === 'Menunggu Validasi Admin';
+
+        return `
+          <tr class="${idx % 2 === 1 ? 'bg-alciv-50/30' : 'bg-white'} hover:bg-alciv-50/70 transition align-top">
+            <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap font-medium">${formatDateID(a.date)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="inline-block px-2 py-0.5 rounded-lg bg-alciv-100 text-alciv-800 text-[10px] font-bold">
+                ${escapeHtml(a.division)}
+              </span>
+            </td>
+            <td class="py-3.5 px-4">
+              <p class="font-bold text-alciv-900">${escapeHtml(a.name)}</p>
+              ${a.location && a.location !== '-' ? `<p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(a.location)}</p>` : ''}
+            </td>
+            <td class="py-3.5 px-4 max-w-xs">${crewsHtml}</td>
+            ${isAdmin() ? `<td class="py-3.5 px-4 text-right font-extrabold text-alciv-900 whitespace-nowrap">${Number(a.projectValue) > 0 ? formatRupiah(a.projectValue) : '<span class="text-xs font-semibold text-amber-600">Belum diisi</span>'}</td>` : ''}
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border ${getStatusBadgeClass(a.status)}">
+                ${escapeHtml(a.status)}
+              </span>
+            </td>
+            ${isAdmin() ? `
+              <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  ${isPending ? `
+                    <button type="button" onclick="openMergeModal('${a.id}')" class="px-2.5 py-1 rounded-lg bg-gold-400 hover:bg-gold-500 text-alciv-900 text-[11px] font-bold transition">
+                      Hubungkan
+                    </button>
+                  ` : ''}
+                  <button type="button" onclick="openActivityModal('${a.id}')" class="px-2.5 py-1 rounded-lg bg-alciv-100 hover:bg-alciv-200 text-alciv-800 text-[11px] font-bold transition">
+                    Edit
+                  </button>
+                  <button type="button" onclick="deleteActivity('${a.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition">
+                    Hapus
+                  </button>
+                </div>
+              </td>
+            ` : ''}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Modal Buat / Edit Kegiatan (Admin)
+    function openActivityModal(editId = null) {
+      if (!isAdmin()) return;
+      const modal = document.getElementById('activityModal');
+      if (editId) {
+        const a = loadLS(KEYS.activities, SEED_ACTIVITIES).find(x => x.id === editId);
+        if (!a) return;
+        document.getElementById('activityModalTitle').textContent = 'Edit Kegiatan & Nilai Project';
+        document.getElementById('amId').value = a.id;
+        document.getElementById('amDivision').value = a.division;
+        document.getElementById('amDate').value = a.date;
+        document.getElementById('amName').value = a.name;
+        document.getElementById('amLocation').value = a.location || '';
+        document.getElementById('amValue').value = a.projectValue || 0;
+        document.getElementById('amStatus').value = a.status || 'Selesai';
+      } else {
+        document.getElementById('activityModalTitle').textContent = 'Buat Kegiatan Baru (Admin)';
+        document.getElementById('amId').value = '';
+        document.getElementById('amDivision').value = selectedDivision === 'ALL' ? DIVISIONS[0] : selectedDivision;
+        document.getElementById('amDate').value = getTodayISO();
+        document.getElementById('amName').value = '';
+        document.getElementById('amLocation').value = '';
+        document.getElementById('amValue').value = 0;
+        document.getElementById('amStatus').value = 'Terjadwal';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeActivityModal() {
+      document.getElementById('activityModal').classList.add('hidden');
+    }
+
+    function submitAdminActivity(e) {
+      e.preventDefault();
+      const id = document.getElementById('amId').value;
+      const acts = loadLS(KEYS.activities, SEED_ACTIVITIES);
+      const payload = {
+        division: document.getElementById('amDivision').value,
+        date: document.getElementById('amDate').value,
+        name: document.getElementById('amName').value.trim(),
+        location: document.getElementById('amLocation').value.trim() || '-',
+        projectValue: Number(document.getElementById('amValue').value) || 0,
+        status: document.getElementById('amStatus').value
+      };
+
+      if (id) {
+        const idx = acts.findIndex(a => a.id === id);
+        if (idx !== -1) {
+          acts[idx] = { ...acts[idx], ...payload };
+          showToast('Kegiatan berhasil diperbarui!');
+        }
+      } else {
+        acts.unshift({
+          id: 'act-' + Date.now(),
+          ...payload,
+          createdBy: currentUser.id,
+          crews: []
+        });
+        showToast('Kegiatan baru berhasil dibuat!');
+      }
+
+      saveLS(KEYS.activities, acts);
+      closeActivityModal();
+      populateMonthFilter();
+      populateOnDutyActivityDropdown();
+      renderActivitiesView();
+    }
+
+    function deleteActivity(id) {
+      const updated = loadLS(KEYS.activities, SEED_ACTIVITIES).filter(a => a.id !== id);
+      saveLS(KEYS.activities, updated);
+      populateMonthFilter();
+      populateOnDutyActivityDropdown();
+      renderActivitiesView();
+      showToast('Kegiatan berhasil dihapus.');
+    }
+
+    // Modal Hubungkan (Merge) Entri Crew ke Kegiatan Admin
+    function openMergeModal(sourceId) {
+      const acts = loadLS(KEYS.activities, SEED_ACTIVITIES);
+      const source = acts.find(a => a.id === sourceId);
+      if (!source) return;
+
+      const targets = acts.filter(a => a.id !== sourceId && a.division === source.division);
+      if (targets.length === 0) {
+        showToast('Belum ada kegiatan Admin lain di divisi ini untuk dihubungkan.', true);
+        return;
+      }
+
+      document.getElementById('mmSourceId').value = sourceId;
+      document.getElementById('mmSourceName').textContent = `${source.name} (${source.division})`;
+      document.getElementById('mmTargetSelect').innerHTML = targets.map(t =>
+        `<option value="${t.id}">${escapeHtml(t.name)} (${formatDateID(t.date)})</option>`
+      ).join('');
+      document.getElementById('mergeModal').classList.remove('hidden');
+    }
+
+    function closeMergeModal() {
+      document.getElementById('mergeModal').classList.add('hidden');
+    }
+
+    function confirmMergeActivity(e) {
+      e.preventDefault();
+      const sourceId = document.getElementById('mmSourceId').value;
+      const targetId = document.getElementById('mmTargetSelect').value;
+      let acts = loadLS(KEYS.activities, SEED_ACTIVITIES);
+
+      const source = acts.find(a => a.id === sourceId);
+      const target = acts.find(a => a.id === targetId);
+      if (source && target) {
+        if (!Array.isArray(target.crews)) target.crews = [];
+        target.crews.push(...(source.crews || []));
+        acts = acts.filter(a => a.id !== sourceId);
+        saveLS(KEYS.activities, acts);
+        showToast(`Entri crew berhasil dihubungkan ke "${target.name}"!`);
+      }
+
+      closeMergeModal();
+      populateOnDutyActivityDropdown();
+      renderActivitiesView();
+    }
+
+    // Export CSV Rekapan Kegiatan (Proteksi Role Nilai Project)
+    function exportActivitiesCSV() {
+      const data = getFilteredActivities();
+      if (data.length === 0) {
+        showToast('Tidak ada data kegiatan untuk diekspor.', true);
+        return;
+      }
+      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      const headers = isAdmin()
+        ? ['Tanggal', 'Divisi', 'Nama Kegiatan', 'Lokasi/Klien', 'Crew On-Duty', 'Nilai Project', 'Status']
+        : ['Tanggal', 'Divisi', 'Nama Kegiatan', 'Lokasi/Klien', 'Crew On-Duty', 'Status'];
+
+      const rows = data.map(a => {
+        const crewList = (a.crews || []).map(c => `${c.name} (${c.role})`).join('; ');
+        return isAdmin()
+          ? [a.date, a.division, a.name, a.location, crewList, a.projectValue, a.status]
+          : [a.date, a.division, a.name, a.location, crewList, a.status];
+      });
+
+      const csv = [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `ALCIV_Rekapan_Kegiatan_${selectedDivision.replace(/\s+/g, '_')}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Export CSV Rekapan Kegiatan berhasil!');
+    }
+
+    // ========================================================
+    // FITUR 4: KONTEN DIPOSTING PER DIVISI
+    // ========================================================
+    function submitContent(e) {
+      e.preventDefault();
+      const contents = loadLS(KEYS.contents, SEED_CONTENTS);
+      contents.unshift({
+        id: 'ct-' + Date.now(),
+        division: document.getElementById('ctDivision').value,
+        title: document.getElementById('ctTitle').value.trim(),
+        platform: document.getElementById('ctPlatform').value,
+        date: document.getElementById('ctDate').value,
+        link: document.getElementById('ctLink').value.trim(),
+        note: document.getElementById('ctNote').value.trim(),
+        createdBy: currentUser.id
+      });
+      saveLS(KEYS.contents, contents);
+      document.getElementById('ctTitle').value = '';
+      document.getElementById('ctLink').value = '';
+      document.getElementById('ctNote').value = '';
+      populateMonthFilter();
+      renderContentsView();
+      showToast('Konten diposting berhasil dicatat!');
+    }
+
+    function renderContentsView() {
+      const month = document.getElementById('globalMonthFilter').value || 'ALL';
+      const data = loadLS(KEYS.contents, SEED_CONTENTS).filter(c => {
+        const matchDiv = selectedDivision === 'ALL' || c.division === selectedDivision;
+        const matchMonth = month === 'ALL' || getMonthKey(c.date) === month;
+        return matchDiv && matchMonth;
+      });
+
+      document.getElementById('contentCountBadge').textContent = `${data.length} Konten`;
+      const grid = document.getElementById('contentsGrid');
+      if (data.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-10 text-center text-slate-400 text-sm">Belum ada konten diposting pada filter ini.</div>`;
+        return;
+      }
+
+      grid.innerHTML = data.map(c => {
+        const canDel = isAdmin() || c.createdBy === currentUser.id;
+        return `
+          <div class="rounded-2xl border border-purple-100 bg-alciv-50/40 p-4 flex flex-col justify-between gap-3 hover:shadow-md transition">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-lg bg-alciv-800 text-gold-300 text-[10px] font-bold">${escapeHtml(c.platform)}</span>
+                <span class="text-[11px] font-semibold text-slate-500">${formatDateID(c.date)}</span>
+              </div>
+              <p class="text-[10px] font-bold text-alciv-600 uppercase tracking-wider">${escapeHtml(c.division)}</p>
+              <h4 class="font-display font-bold text-alciv-900 text-sm leading-snug">${escapeHtml(c.title)}</h4>
+              ${c.note ? `<p class="text-xs text-slate-600">${escapeHtml(c.note)}</p>` : ''}
+            </div>
+            <div class="pt-3 border-t border-purple-100 flex items-center justify-between">
+              ${c.link
+                ? `<a href="${escapeHtml(c.link)}" target="_blank" rel="noopener" class="text-xs font-bold text-alciv-700 hover:underline">Buka Link ↗</a>`
+                : `<span class="text-xs text-slate-400">Tanpa link</span>`
+              }
+              ${canDel ? `<button type="button" onclick="deleteContent('${c.id}')" class="text-xs font-bold text-rose-600 hover:text-rose-800">Hapus</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteContent(id) {
+      const updated = loadLS(KEYS.contents, SEED_CONTENTS).filter(c => c.id !== id);
+      saveLS(KEYS.contents, updated);
+      populateMonthFilter();
+      renderContentsView();
+      showToast('Konten berhasil dihapus.');
+    }
+
+    // ========================================================
+    // FITUR 5: PLAN DIVISI
+    // ========================================================
+    function submitPlan(e) {
+      e.preventDefault();
+      const plans = loadLS(KEYS.plans, SEED_PLANS);
+      plans.unshift({
+        id: 'pl-' + Date.now(),
+        division: document.getElementById('plDivision').value,
+        title: document.getElementById('plTitle').value.trim(),
+        date: document.getElementById('plDate').value,
+        pic: document.getElementById('plPic').value.trim() || currentUser.name,
+        status: document.getElementById('plStatus').value,
+        note: document.getElementById('plNote').value.trim()
+      });
+      saveLS(KEYS.plans, plans);
+      document.getElementById('plTitle').value = '';
+      document.getElementById('plPic').value = '';
+      document.getElementById('plNote').value = '';
+      populateMonthFilter();
+      renderPlansView();
+      showToast('Plan divisi berhasil ditambahkan!');
+    }
+
+    function cyclePlanStatus(id) {
+      const order = ['Planned', 'In Progress', 'Done'];
+      const plans = loadLS(KEYS.plans, SEED_PLANS);
+      const item = plans.find(p => p.id === id);
+      if (!item) return;
+      const nextIdx = (order.indexOf(item.status) + 1) % order.length;
+      item.status = order[nextIdx];
+      saveLS(KEYS.plans, plans);
+      renderPlansView();
+      showToast(`Status plan diubah ke "${item.status}".`);
+    }
+
+    function deletePlan(id) {
+      const updated = loadLS(KEYS.plans, SEED_PLANS).filter(p => p.id !== id);
+      saveLS(KEYS.plans, updated);
+      populateMonthFilter();
+      renderPlansView();
+      showToast('Plan berhasil dihapus.');
+    }
+
+    function renderPlansView() {
+      const month = document.getElementById('globalMonthFilter').value || 'ALL';
+      const data = loadLS(KEYS.plans, SEED_PLANS).filter(p => {
+        const matchDiv = selectedDivision === 'ALL' || p.division === selectedDivision;
+        const matchMonth = month === 'ALL' || getMonthKey(p.date) === month;
+        return matchDiv && matchMonth;
+      });
+
+      document.getElementById('planCountBadge').textContent = `${data.length} Plan`;
+      const container = document.getElementById('plansListContainer');
+      if (data.length === 0) {
+        container.innerHTML = `<div class="py-10 text-center text-slate-400 text-sm">Belum ada plan pada filter ini.</div>`;
+        return;
+      }
+
+      container.innerHTML = data.map(p => {
+        const statusCls = p.status === 'Done'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : p.status === 'In Progress'
+            ? 'bg-gold-300/70 text-alciv-900 border-gold-400'
+            : 'bg-alciv-100 text-alciv-800 border-purple-200';
+        return `
+          <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:bg-alciv-50/40 transition">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-lg bg-alciv-800 text-white text-[10px] font-bold">${escapeHtml(p.division)}</span>
+                <span class="text-xs font-semibold text-slate-500">Target: ${formatDateID(p.date)}</span>
+                <span class="text-xs font-semibold text-alciv-700">PIC: ${escapeHtml(p.pic)}</span>
+              </div>
+              <h4 class="font-display font-bold text-alciv-900 text-sm sm:text-base">${escapeHtml(p.title)}</h4>
+              ${p.note ? `<p class="text-xs text-slate-600">${escapeHtml(p.note)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="cyclePlanStatus('${p.id}')"
+                title="Klik untuk ubah status"
+                class="px-3 py-1.5 rounded-xl border text-xs font-bold transition active:scale-95 ${statusCls}"
+              >
+                ${escapeHtml(p.status)} ↻
+              </button>
+              ${isAdmin() ? `
+                <button type="button" onclick="deletePlan('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">
+                  Hapus
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ========================================================
+    // FITUR 6: KELOLA ID CREW (KHUSUS ADMIN)
+    // ========================================================
+    function submitNewCrew(e) {
+      e.preventDefault();
+      const id = document.getElementById('cmId').value.trim().toUpperCase();
+      const name = document.getElementById('cmName').value.trim();
+      const label = document.getElementById('cmRoleLabel').value.trim() || 'Crew Alciv';
+
+      const users = loadLS(KEYS.users, SEED_USERS);
+      if (users.some(u => u.id.toUpperCase() === id)) {
+        showToast(`ID "${id}" sudah digunakan!`, true);
+        return;
+      }
+
+      users.push({ id, name, role: 'crew', label });
+      saveLS(KEYS.users, users);
+      document.getElementById('cmId').value = '';
+      document.getElementById('cmName').value = '';
+      document.getElementById('cmRoleLabel').value = '';
+      renderCrewManageView();
+      renderDemoLoginChips();
+      showToast(`Crew "${name}" (${id}) berhasil ditambahkan!`);
+    }
+
+    function deleteCrewUser(id) {
+      if (id === 'ADMIN') return;
+      const updated = loadLS(KEYS.users, SEED_USERS).filter(u => u.id !== id);
+      saveLS(KEYS.users, updated);
+      renderCrewManageView();
+      renderDemoLoginChips();
+      showToast(`ID Crew ${id} dihapus.`);
+    }
+
+    function renderCrewManageView() {
+      const users = loadLS(KEYS.users, SEED_USERS);
+      const tbody = document.getElementById('crewManageTableBody');
+      tbody.innerHTML = users.map(u => `
+        <tr class="hover:bg-alciv-50/60 transition">
+          <td class="py-3 px-4 font-mono font-bold text-alciv-800">${escapeHtml(u.id)}</td>
+          <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(u.name)}</td>
+          <td class="py-3 px-4 text-slate-600">${escapeHtml(u.label || '-')}</td>
+          <td class="py-3 px-4 text-center">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-gold-400 text-alciv-900' : 'bg-alciv-100 text-alciv-800'}">
+              ${escapeHtml(u.role)}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-center">
+            ${u.role === 'admin'
+              ? '<span class="text-xs text-slate-400">-</span>'
+              : `<button type="button" onclick="deleteCrewUser('${escapeHtml(u.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Hapus</button>`
+            }
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ========================================================
+    // INISIALISASI SAAT HALAMAN DIMUAT
+    // ========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const year = new Date().getFullYear();
+      document.getElementById('loginYear').textContent = year;
+      document.getElementById('footerYear').textContent = year;
+      document.getElementById('odDate').value = getTodayISO();
+      document.getElementById('ctDate').value = getTodayISO();
+      document.getElementById('plDate').value = getTodayISO();
+
+      // Pastikan seed data tersedia di localStorage
+      loadLS(KEYS.users, SEED_USERS);
+      loadLS(KEYS.activities, SEED_ACTIVITIES);
+      loadLS(KEYS.contents, SEED_CONTENTS);
+      loadLS(KEYS.plans, SEED_PLANS);
+
+      renderDemoLoginChips();
+
+      // Pulihkan session login jika ada
+      const savedSession = localStorage.getItem(KEYS.session);
+      if (savedSession) {
+        try {
+          currentUser = JSON.parse(savedSession);
+          if (currentUser && currentUser.id) {
+            enterMainApp();
+          }
+        } catch (e) {
+          localStorage.removeItem(KEYS.session);
+        }
+      }
+    });
+  </script>
+
+  <!-- ======================================================== -->
+  <!-- INTEGRASI CLOUD GOOGLE SHEETS (AUTO-SYNC /exec)          -->
+  <!-- ======================================================== -->
+  <script>
+    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxmt3nETeW6qB6hqWxnUcc2rYWGYtIDReTh-wbIcThx6AV_8mD-4Fq97vy1sZeVYuY47w/exec';
+
+    async function syncHubFromCloud() {
+      try {
+        const res = await fetch(`${CLOUD_API_URL}?action=getAll`);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (Array.isArray(data.users) && data.users.length) {
+          localStorage.setItem('alciv_hub_users_v1', JSON.stringify(data.users));
+        }
+        if (Array.isArray(data.activities) && data.activities.length) {
+          const parsedActs = data.activities.map(a => ({
+            ...a,
+            projectValue: Number(a.projectValue) || 0,
+            crews: typeof a.crews_json === 'string' && a.crews_json
+              ? JSON.parse(a.crews_json)
+              : (Array.isArray(a.crews) ? a.crews : [])
+          }));
+          localStorage.setItem('alciv_hub_activities_v1', JSON.stringify(parsedActs));
+        }
+        if (Array.isArray(data.contents) && data.contents.length) {
+          localStorage.setItem('alciv_hub_contents_v1', JSON.stringify(data.contents));
+        }
+        if (Array.isArray(data.plans) && data.plans.length) {
+          localStorage.setItem('alciv_hub_plans_v1', JSON.stringify(data.plans));
+        }
+
+        if (typeof renderDemoLoginChips === 'function') renderDemoLoginChips();
+        if (typeof renderAllActiveViews === 'function') renderAllActiveViews();
+        if (typeof populateMonthFilter === 'function') populateMonthFilter();
+        if (typeof populateOnDutyActivityDropdown === 'function') populateOnDutyActivityDropdown();
+        if (typeof showToast === 'function') showToast('Tersinkron dengan Google Sheets!');
+      } catch (err) {
+        console.warn('Gagal tarik data cloud:', err);
+      }
+    }
+
+    async function pushSheetToCloud(sheetName, rows) {
+      try {
+        await fetch(CLOUD_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sheet: sheetName, mode: 'replace', rows })
+        });
+      } catch (err) {
+        console.warn(`Gagal kirim ${sheetName}:`, err);
+      }
+    }
+
+    // Otomatis kirim setiap perubahan ke Google Sheets
+    const _originalSaveLS = window.saveLS;
+    window.saveLS = function(key, data) {
+      if (typeof _originalSaveLS === 'function') {
+        _originalSaveLS(key, data);
+      } else {
+        localStorage.setItem(key, JSON.stringify(data));
+      }
+
+      if (key === 'alciv_hub_activities_v1') {
+        pushSheetToCloud('Activities', data.map(a => [
+          a.id, a.division, a.name, a.date, a.location || '-',
+          Number(a.projectValue) || 0, a.status, a.createdBy || '',
+          JSON.stringify(a.crews || [])
+        ]));
+      } else if (key === 'alciv_hub_contents_v1') {
+        pushSheetToCloud('Contents', data.map(c => [
+          c.id, c.division, c.title, c.platform, c.date,
+          c.link || '', c.note || '', c.createdBy || ''
+        ]));
+      } else if (key === 'alciv_hub_plans_v1') {
+        pushSheetToCloud('Plans', data.map(p => [
+          p.id, p.division, p.title, p.date, p.pic || '',
+          p.status, p.note || ''
+        ]));
+      } else if (key === 'alciv_hub_users_v1') {
+        pushSheetToCloud('Users', data.map(u => [
+          u.id, u.name, u.role, u.label || ''
+        ]));
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(syncHubFromCloud, 400);
+    });
+  </script>
+
+</body>
+</html>

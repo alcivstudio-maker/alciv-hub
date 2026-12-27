@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALCIV FUN FUTSAL — PIC Management Panel</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    // Konfigurasi tema kustom ALCIV Fun Futsal: Ungu & Pink
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            alciv: {
+              50: '#f5f0ff',
+              100: '#ebe0ff',
+              200: '#d7c2ff',
+              500: '#7c3aed',
+              600: '#6d28d9',
+              700: '#5b21b6',
+              800: '#4c1d95',
+              900: '#3b0764',
+            },
+            pinkpop: {
+              50: '#fdf2f8',
+              100: '#fce7f3',
+              200: '#fbcfe8',
+              400: '#f472b6',
+              500: '#ec4899',
+              600: '#db2777',
+              700: '#be185d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #faf7fc;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 48%, #db2777 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-gradient::before {
+      content: '';
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 240px;
+      height: 240px;
+      border-radius: 9999px;
+      background: rgba(244, 114, 182, 0.25);
+      pointer-events: none;
+    }
+
+    .hero-gradient::after {
+      content: '';
+      position: absolute;
+      left: -50px;
+      bottom: -80px;
+      width: 200px;
+      height: 200px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    /* Scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #f472b6;
+      border-radius: 999px;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ======================================================== -->
+  <!-- TOAST NOTIFICATION (Pengganti alert/confirm)             -->
+  <!-- ======================================================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden transition-all duration-300 translate-y-4 opacity-0">
+    <div class="flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl border text-sm font-medium bg-alciv-900 text-white border-pinkpop-400/50">
+      <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-pinkpop-400 shrink-0"></span>
+      <span id="toastText">Berhasil diproses</span>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- HEADER UTAMA & PEMILIH BULAN (PER BULAN)                 -->
+  <!-- ======================================================== -->
+  <header class="hero-gradient text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 relative z-10">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Judul Bersih (Tanpa kotak logo AS) -->
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-pinkpop-500 text-white shadow-sm">
+              PIC Panel
+            </span>
+            <span id="syncStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/15 text-pinkpop-100 border border-white/20">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              Terhubung ke ALCIV HUB
+            </span>
+          </div>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight leading-none">
+            ALCIV <span class="text-pinkpop-200">FUN FUTSAL</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-purple-100 mt-1">
+            Manajemen Pendaftaran Tim, Crew Bertugas &amp; Operasional Per Bulan
+          </p>
+        </div>
+
+        <!-- Pemilih Bulan Aktif -->
+        <div class="flex flex-wrap items-center gap-2.5 bg-alciv-900/45 backdrop-blur border border-white/20 rounded-2xl p-2.5 sm:px-4 sm:py-2.5 self-start lg:self-auto">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-pinkpop-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <label for="monthSelector" class="text-xs font-bold text-pinkpop-100 whitespace-nowrap">Periode Bulan:</label>
+          </div>
+          <input
+            id="monthSelector"
+            type="month"
+            value="2026-12"
+            onchange="handleMonthChange(this.value)"
+            class="px-3 py-1.5 rounded-xl bg-white text-alciv-900 text-xs sm:text-sm font-extrabold outline-none border-2 border-transparent focus:border-pinkpop-400 transition cursor-pointer"
+          />
+          <button
+            type="button"
+            onclick="syncCurrentMonthToHub(true)"
+            class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-pinkpop-500 hover:bg-pinkpop-600 text-white text-xs font-bold shadow transition active:scale-95"
+            title="Sinkronkan bulan ini ke ALCIV Activity HUB"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Sync HUB</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigasi 4 Tab -->
+      <div class="mt-4 flex items-center gap-2 overflow-x-auto pb-1">
+        <button id="tabBtnTeams" type="button" onclick="switchTab('teams')" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white text-alciv-900 shadow-md">
+          Pendaftaran Tim
+        </button>
+        <button id="tabBtnCrews" type="button" onclick="switchTab('crews')" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white/15 text-white hover:bg-white/25">
+          Crew Bertugas
+        </button>
+        <button id="tabBtnExpenses" type="button" onclick="switchTab('expenses')" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white/15 text-white hover:bg-white/25">
+          Pengeluaran Operasional
+        </button>
+        <button id="tabBtnSync" type="button" onclick="switchTab('sync')" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white/15 text-white hover:bg-white/25">
+          Sinkronisasi ALCIV HUB
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================== -->
+  <!-- KONTEN UTAMA                                             -->
+  <!-- ======================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Bar Ringkasan Cepat Per Bulan (Chip Switcher Bulan) -->
+    <section class="bg-white rounded-3xl p-4 shadow-sm border border-pinkpop-100 flex flex-col sm:flex-row sm:items-center gap-3">
+      <span class="text-xs font-extrabold uppercase tracking-wider text-alciv-700 whitespace-nowrap">
+        Ringkasan Per Bulan:
+      </span>
+      <div id="monthlyQuickChips" class="flex items-center gap-2 overflow-x-auto pb-0.5 flex-1">
+        <!-- Dirender dinamis oleh JS -->
+      </div>
+    </section>
+
+    <!-- 5 Kartu KPI Bulan Terpilih -->
+    <section id="kpiCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <!-- Dirender dinamis oleh JS -->
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- TAB 1: PENDAFTARAN TIM                                   -->
+    <!-- ======================================================== -->
+    <section id="viewTeams" class="space-y-6">
+      <!-- Form Insert Pendaftaran Tim -->
+      <div class="bg-white rounded-3xl shadow-sm border border-pinkpop-100 overflow-hidden">
+        <div class="px-5 py-4 bg-gradient-to-r from-alciv-50 to-pinkpop-50 border-b border-pinkpop-100 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display font-bold text-alciv-900 text-lg">Insert Pendaftaran Tim</h2>
+            <p class="text-xs text-slate-500">Data otomatis masuk ke periode bulan <strong id="labelMonthTeamForm" class="text-pinkpop-600">Desember 2026</strong> dan tersinkron ke HUB.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-pinkpop-100 text-pinkpop-700">REGISTRASI</span>
+        </div>
+
+        <form onsubmit="submitTeam(event)" class="p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Tim</label>
+              <input id="tmName" type="text" required placeholder="Contoh: Garuda Muda FC" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 focus:ring-2 focus:ring-alciv-100 outline-none text-sm transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kategori / Usia</label>
+              <input id="tmCategory" type="text" required placeholder="Contoh: Umum / U-19 / Pelajar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 focus:ring-2 focus:ring-alciv-100 outline-none text-sm transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kapten / No. WA</label>
+              <input id="tmContact" type="text" required placeholder="Contoh: Rizky (0812-xxxx-xxxx)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 focus:ring-2 focus:ring-alciv-100 outline-none text-sm transition" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Daftar</label>
+              <input id="tmDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Biaya Pendaftaran (Rp)</label>
+              <input id="tmFee" type="number" min="0" required value="350000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm font-bold text-alciv-900 transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Bayar</label>
+              <select id="tmStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm bg-white font-semibold transition">
+                <option value="Lunas">Lunas</option>
+                <option value="Belum Lunas">Belum Lunas</option>
+              </select>
+            </div>
+            <div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-alciv-600 to-pinkpop-500 hover:from-alciv-700 hover:to-pinkpop-600 text-white font-bold text-sm shadow-md shadow-pinkpop-500/20 transition active:scale-[0.98]">
+                + Simpan Tim
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabel Daftar Tim -->
+      <div class="bg-white rounded-3xl shadow-sm border border-pinkpop-100 overflow-hidden">
+        <div class="px-5 py-4 border-b border-pinkpop-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-alciv-900 text-lg">
+              Daftar Tim Terdaftar <span id="labelMonthTeamTable" class="text-pinkpop-600 text-sm font-semibold ml-1"></span>
+            </h3>
+            <p class="text-xs text-slate-500">Klik badge status bayar untuk ubah Lunas / Belum Lunas dengan 1 klik.</p>
+          </div>
+          <div class="relative w-full sm:w-64">
+            <input
+              id="teamSearchInput"
+              type="text"
+              oninput="renderTeamsTable()"
+              placeholder="Cari nama tim / kapten..."
+              class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-pinkpop-200 bg-pinkpop-50/40 focus:bg-white focus:border-alciv-600 outline-none text-xs transition"
+            />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-alciv-800 text-white text-[11px] uppercase tracking-wider">
+                <th class="py-3.5 px-4 w-12 text-center">No</th>
+                <th class="py-3.5 px-4">Tanggal</th>
+                <th class="py-3.5 px-4">Nama Tim</th>
+                <th class="py-3.5 px-4">Kategori</th>
+                <th class="py-3.5 px-4">Kapten / WA</th>
+                <th class="py-3.5 px-4 text-right">Biaya</th>
+                <th class="py-3.5 px-4 text-center">Status Bayar</th>
+                <th class="py-3.5 px-4 text-center w-28">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="teamsTableBody" class="divide-y divide-pinkpop-50 text-xs sm:text-sm">
+              <!-- Dirender dinamis oleh JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- TAB 2: CREW BERTUGAS                                     -->
+    <!-- ======================================================== -->
+    <section id="viewCrews" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl shadow-sm border border-pinkpop-100 overflow-hidden">
+        <div class="px-5 py-4 bg-gradient-to-r from-alciv-50 to-pinkpop-50 border-b border-pinkpop-100">
+          <h2 class="font-display font-bold text-alciv-900 text-lg">Catat Crew Bertugas</h2>
+          <p class="text-xs text-slate-500">Daftar crew ini otomatis dikirim ke kolom <strong>Crew On-Duty</strong> pada ALCIV Activity HUB.</p>
+        </div>
+        <form onsubmit="submitCrew(event)" class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Crew</label>
+            <input id="crName" type="text" required placeholder="Contoh: Rama" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Peran / Posisi</label>
+            <input id="crRole" type="text" required placeholder="Contoh: Wasit / Fotografer" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Bertugas</label>
+            <input id="crDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan (Opsional)</label>
+            <input id="crNote" type="text" placeholder="Shift / keterangan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+          </div>
+          <div>
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-alciv-600 to-pinkpop-500 hover:from-alciv-700 hover:to-pinkpop-600 text-white font-bold text-sm shadow-md transition active:scale-[0.98]">
+              + Tambah Crew
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-sm border border-pinkpop-100 overflow-hidden">
+        <div class="px-5 py-4 border-b border-pinkpop-100">
+          <h3 class="font-display font-bold text-alciv-900 text-lg">
+            Daftar Crew On-Duty <span id="labelMonthCrewTable" class="text-pinkpop-600 text-sm font-semibold ml-1"></span>
+          </h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-alciv-800 text-white text-[11px] uppercase tracking-wider">
+                <th class="py-3.5 px-4 w-12 text-center">No</th>
+                <th class="py-3.5 px-4">Tanggal</th>
+                <th class="py-3.5 px-4">Nama Crew</th>
+                <th class="py-3.5 px-4">Peran / Posisi</th>
+                <th class="py-3.5 px-4">Catatan</th>
+                <th class="py-3.5 px-4 text-center w-24">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="crewsTableBody" class="divide-y divide-pinkpop-50 text-xs sm:text-sm">
+              <!-- Dirender dinamis oleh JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- TAB 3: PENGELUARAN OPERASIONAL                           -->
+    <!-- ======================================================== -->
+    <section id="viewExpenses" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl shadow-sm border border-pinkpop-100 overflow-hidden">
+        <div class="px-5 py-4 bg-gradient-to-r from-alciv-50 to-pinkpop-50 border-b border-pinkpop-100">
+          <h2 class="font-display font-bold text-alciv-900 text-lg">Catat Pengeluaran Operasional</h2>
+          <p class="text-xs text-slate-500">Catat biaya sewa lapangan, wasit, peralatan, konsumsi, dan lainnya per bulan.</p>
+        </div>
+        <form onsubmit="submitExpense(event)" class="p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Pengeluaran</label>
+              <input id="exName" type="text" required placeholder="Contoh: Sewa Lapangan 4 Jam" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kategori</label>
+              <select id="exCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm bg-white font-medium">
+                <option value="Sewa Lapangan">Sewa Lapangan</option>
+                <option value="Wasit">Wasit</option>
+                <option value="Peralatan">Peralatan</option>
+                <option value="Konsumsi">Konsumsi</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal</label>
+              <input id="exDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nominal (Rp)</label>
+              <input id="exAmount" type="number" min="0" required placeholder="Contoh: 600000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm font-bold text-rose-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan (Opsional)</label>
+              <input id="exNote" type="text" placeholder="Keterangan tambahan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+            </div>
+            <div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-alciv-600 to-pinkpop-500 hover:from-alciv-700 hover:to-pinkpop-600 text-white font-bold text-sm shadow-md transition active:scale-[0.98]">
+                + Simpan Pengeluaran
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-sm border border-pinkpop-100 overflow-hidden">
+        <div class="px-5 py-4 border-b border-pinkpop-100">
+          <h3 class="font-display font-bold text-alciv-900 text-lg">
+            Rincian Pengeluaran <span id="labelMonthExpenseTable" class="text-pinkpop-600 text-sm font-semibold ml-1"></span>
+          </h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-alciv-800 text-white text-[11px] uppercase tracking-wider">
+                <th class="py-3.5 px-4 w-12 text-center">No</th>
+                <th class="py-3.5 px-4">Tanggal</th>
+                <th class="py-3.5 px-4">Nama Pengeluaran</th>
+                <th class="py-3.5 px-4">Kategori</th>
+                <th class="py-3.5 px-4">Catatan</th>
+                <th class="py-3.5 px-4 text-right">Nominal</th>
+                <th class="py-3.5 px-4 text-center w-24">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="expensesTableBody" class="divide-y divide-pinkpop-50 text-xs sm:text-sm">
+              <!-- Dirender dinamis oleh JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- TAB 4: SINKRONISASI ALCIV HUB (TANPA RAW JSON PAYLOAD)   -->
+    <!-- ======================================================== -->
+    <section id="viewSync" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl shadow-sm border border-pinkpop-100 overflow-hidden">
+        <div class="px-6 py-5 bg-gradient-to-r from-alciv-800 via-alciv-700 to-pinkpop-600 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/15 text-pinkpop-100 mb-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              Auto-Sync Aktif (Latar Belakang)
+            </span>
+            <h2 class="font-display font-extrabold text-xl sm:text-2xl">
+              Integrasi ALCIV Activity HUB
+            </h2>
+            <p class="text-xs sm:text-sm text-purple-100 mt-1">
+              Data periode <strong id="labelMonthSyncHeader" class="text-pinkpop-200">Desember 2026</strong> otomatis disinkronkan ke divisi <strong>ALCIV FUTSAL CHAMPIONSHIP</strong> di HUB Admin.
+            </p>
+          </div>
+          <div class="text-left sm:text-right shrink-0">
+            <p class="text-[11px] text-purple-200 uppercase font-bold tracking-wider">Terakhir Sinkron</p>
+            <p id="lastSyncTimestamp" class="text-sm font-bold text-white mt-0.5">Belum pernah</p>
+          </div>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <!-- Ringkasan Bersih Data yang Disinkronkan -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" id="syncSummaryCards">
+            <!-- Dirender dinamis oleh JS -->
+          </div>
+
+          <!-- Tombol Aksi Utama -->
+          <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-pinkpop-100">
+            <button
+              type="button"
+              onclick="syncCurrentMonthToHub(true)"
+              class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-alciv-700 to-pinkpop-600 hover:from-alciv-800 hover:to-pinkpop-700 text-white font-bold text-sm shadow-lg shadow-pinkpop-500/20 transition active:scale-[0.98]"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Sinkronkan Sekarang ke ALCIV HUB
+            </button>
+
+            <button
+              type="button"
+              onclick="copyWhatsAppReport()"
+              class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-md transition active:scale-[0.98]"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+              </svg>
+              Salin Laporan WhatsApp
+            </button>
+
+            <button
+              type="button"
+              onclick="exportMonthlyCSV()"
+              class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-alciv-100 hover:bg-alciv-200 text-alciv-900 font-bold text-sm transition active:scale-[0.98]"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Export CSV Bulan Ini
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- MODAL EDIT TIM                                           -->
+  <!-- ======================================================== -->
+  <div id="editTeamModal" class="fixed inset-0 z-50 hidden bg-alciv-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-pop-in">
+      <div class="px-6 py-4 bg-gradient-to-r from-alciv-800 to-pinkpop-600 text-white flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg">Edit Data Tim</h3>
+        <button type="button" onclick="closeEditTeamModal()" class="text-pinkpop-100 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="saveEditTeam(event)" class="p-6 space-y-4">
+        <input type="hidden" id="etId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Tim</label>
+          <input id="etName" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+            <input id="etCategory" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Daftar</label>
+            <input id="etDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kapten / No. WA</label>
+          <input id="etContact" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Biaya (Rp)</label>
+            <input id="etFee" type="number" min="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status Bayar</label>
+            <select id="etStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm bg-white font-semibold">
+              <option value="Lunas">Lunas</option>
+              <option value="Belum Lunas">Belum Lunas</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditTeamModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-alciv-600 to-pinkpop-500 text-white text-xs font-bold shadow">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="py-5 text-center text-xs text-slate-400">
+    &copy; 2026 <strong class="text-alciv-700">ALCIV FUN FUTSAL</strong> — Tersinkron otomatis dengan ALCIV Activity HUB.
+  </footer>
+
+  <script>
+    // ========================================================
+    // KONSTANTA & KUNCI LOCALSTORAGE
+    // ========================================================
+    const FF_STORAGE_KEY = 'alciv_fun_futsal_monthly_v1';
+    const HUB_ACTIVITIES_KEY = 'alciv_hub_activities_v1'; // Kunci persis milik alciv_sistem_rekapan_kegiatan_konten_plan.html
+    const SYNC_META_KEY = 'alciv_fun_futsal_sync_meta_v1';
+
+    let selectedMonth = '2026-12';
+    let activeTab = 'teams';
+
+    // Data awal (seed) realistis untuk Desember 2026
+    const SEED_FF_DATA = {
+      teams: [
+        { id: 'tm-1', monthKey: '2026-12', name: 'Garuda Muda FC', category: 'Umum', contact: 'Rizky (0812-7788-1122)', date: '2026-12-05', fee: 350000, status: 'Lunas' },
+        { id: 'tm-2', monthKey: '2026-12', name: 'Riau United', category: 'Umum', contact: 'Dimas (0821-4455-9900)', date: '2026-12-08', fee: 350000, status: 'Lunas' },
+        { id: 'tm-3', monthKey: '2026-12', name: 'Pekanbaru Striker', category: 'U-21', contact: 'Fajar (0852-3311-6677)', date: '2026-12-12', fee: 300000, status: 'Lunas' },
+        { id: 'tm-4', monthKey: '2026-12', name: 'Skena Futsal Club', category: 'Pelajar', contact: 'Bagas (0813-9900-2211)', date: '2026-12-18', fee: 250000, status: 'Belum Lunas' }
+      ],
+      crews: [
+        { id: 'cr-1', monthKey: '2026-12', name: 'Rama', role: 'PIC & Operator', date: '2026-12-20', note: 'Koordinator lapangan' },
+        { id: 'cr-2', monthKey: '2026-12', name: 'Diki', role: 'Fotografer', date: '2026-12-20', note: 'Dokumentasi match' },
+        { id: 'cr-3', monthKey: '2026-12', name: 'Salsa', role: 'Admin Registrasi', date: '2026-12-20', note: 'Meja daftar ulang' }
+      ],
+      expenses: [
+        { id: 'ex-1', monthKey: '2026-12', name: 'Sewa Lapangan Fun Futsal', category: 'Sewa Lapangan', date: '2026-12-20', amount: 450000, note: '3 jam main malam' },
+        { id: 'ex-2', monthKey: '2026-12', name: 'Fee Wasit Pertandingan', category: 'Wasit', date: '2026-12-20', amount: 150000, note: '1 wasit berlisensi' },
+        { id: 'ex-3', monthKey: '2026-12', name: 'Air Mineral & Konsumsi Crew', category: 'Konsumsi', date: '2026-12-20', amount: 75000, note: '2 dus air + snack' }
+      ]
+    };
+
+    // ========================================================
+    // HELPER STORAGE & FORMATTER
+    // ========================================================
+    function loadFFData() {
+      try {
+        const raw = localStorage.getItem(FF_STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(FF_STORAGE_KEY, JSON.stringify(SEED_FF_DATA));
+          return JSON.parse(JSON.stringify(SEED_FF_DATA));
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return JSON.parse(JSON.stringify(SEED_FF_DATA));
+      }
+    }
+
+    function saveFFData(data) {
+      localStorage.setItem(FF_STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(Number(num) || 0));
+    }
+
+    function formatDateID(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return dateStr;
+      return new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      }).format(d);
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || ym.length < 7) return ym;
+      const [y, m] = ym.split('-');
+      const d = new Date(Number(y), Number(m) - 1, 1);
+      return new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(d);
+    }
+
+    function getDefaultDateForMonth(ym) {
+      const today = new Date();
+      const todayYM = today.toISOString().slice(0, 7);
+      if (ym === todayYM) {
+        const offset = today.getTimezoneOffset() * 60000;
+        return new Date(today - offset).toISOString().slice(0, 10);
+      }
+      return `${ym}-15`;
+    }
+
+    // Toast Notification
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      document.getElementById('toastDot').className = `w-2.5 h-2.5 rounded-full shrink-0 ${isError ? 'bg-rose-400' : 'bg-pinkpop-400'}`;
+      el.classList.remove('hidden');
+      requestAnimationFrame(() => el.classList.remove('translate-y-4', 'opacity-0'));
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => el.classList.add('hidden'), 300);
+      }, 2800);
+    }
+
+    // ========================================================
+    // SINKRONISASI OTOMATIS KE ALCIV ACTIVITY HUB
+    // (Key: alciv_hub_activities_v1)
+    // ========================================================
+    function getMonthMetrics(monthKey) {
+      const db = loadFFData();
+      const teams = db.teams.filter(t => t.monthKey === monthKey);
+      const crews = db.crews.filter(c => c.monthKey === monthKey);
+      const expenses = db.expenses.filter(e => e.monthKey === monthKey);
+
+      const totalPaidIncome = teams
+        .filter(t => t.status === 'Lunas')
+        .reduce((sum, t) => sum + (Number(t.fee) || 0), 0);
+      const totalExpense = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const netProfit = totalPaidIncome - totalExpense;
+
+      return { teams, crews, expenses, totalPaidIncome, totalExpense, netProfit };
+    }
+
+    function syncCurrentMonthToHub(showNotification = false) {
+      try {
+        const monthKey = selectedMonth;
+        const { teams, crews, totalPaidIncome, netProfit } = getMonthMetrics(monthKey);
+
+        const rawHub = localStorage.getItem(HUB_ACTIVITIES_KEY);
+        let hubActivities = [];
+        try {
+          hubActivities = rawHub ? JSON.parse(rawHub) : [];
+          if (!Array.isArray(hubActivities)) hubActivities = [];
+        } catch (err) {
+          hubActivities = [];
+        }
+
+        const recordId = 'ff-sync-' + monthKey;
+        const syncedRecord = {
+          id: recordId,
+          division: 'ALCIV FUTSAL CHAMPIONSHIP',
+          name: 'ALCIV Fun Futsal — ' + formatMonthLabel(monthKey) + ' (' + teams.length + ' Tim)',
+          date: monthKey + '-01', // agar globalMonthFilter di Hub cocok
+          location: 'Lapangan Fun Futsal · Laba: ' + formatRupiah(netProfit),
+          projectValue: totalPaidIncome, // Admin melihat pemasukan riil pada Nilai Project
+          status: 'Berjalan',
+          createdBy: 'PIC-FUN-FUTSAL',
+          crews: crews.map(c => ({ crewId: 'FF', name: c.name, date: c.date, role: c.role }))
+        };
+
+        const existingIndex = hubActivities.findIndex(a => a.id === recordId);
+        if (existingIndex !== -1) {
+          hubActivities[existingIndex] = syncedRecord;
+        } else {
+          hubActivities.unshift(syncedRecord);
+        }
+
+        localStorage.setItem(HUB_ACTIVITIES_KEY, JSON.stringify(hubActivities));
+
+        const nowLabel = new Intl.DateTimeFormat('id-ID', {
+          day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        }).format(new Date());
+        localStorage.setItem(SYNC_META_KEY, JSON.stringify({ lastSync: nowLabel, monthKey }));
+        document.getElementById('lastSyncTimestamp').textContent = nowLabel;
+
+        if (showNotification) {
+          showToast(`Berhasil sinkron ${formatMonthLabel(monthKey)} ke ALCIV HUB!`);
+        }
+      } catch (e) {
+        if (showNotification) showToast('Gagal menyinkronkan ke HUB.', true);
+      }
+    }
+
+    // ========================================================
+    // NAVIGASI BULAN & TAB
+    // ========================================================
+    function handleMonthChange(val) {
+      if (!val) return;
+      selectedMonth = val;
+      document.getElementById('monthSelector').value = val;
+      const defaultDate = getDefaultDateForMonth(val);
+      document.getElementById('tmDate').value = defaultDate;
+      document.getElementById('crDate').value = defaultDate;
+      document.getElementById('exDate').value = defaultDate;
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const views = {
+        teams: document.getElementById('viewTeams'),
+        crews: document.getElementById('viewCrews'),
+        expenses: document.getElementById('viewExpenses'),
+        sync: document.getElementById('viewSync')
+      };
+      const btns = {
+        teams: document.getElementById('tabBtnTeams'),
+        crews: document.getElementById('tabBtnCrews'),
+        expenses: document.getElementById('tabBtnExpenses'),
+        sync: document.getElementById('tabBtnSync')
+      };
+
+      Object.keys(views).forEach(k => {
+        if (k === tab) {
+          views[k].classList.remove('hidden');
+          btns[k].className = 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white text-alciv-900 shadow-md';
+        } else {
+          views[k].classList.add('hidden');
+          btns[k].className = 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white/15 text-white hover:bg-white/25';
+        }
+      });
+
+      renderAll();
+    }
+
+    // ========================================================
+    // RENDER RINGKASAN BULAN & KPI
+    // ========================================================
+    function renderMonthlyQuickChips() {
+      const db = loadFFData();
+      const monthsSet = new Set([selectedMonth, '2026-12']);
+      [...db.teams, ...db.crews, ...db.expenses].forEach(item => {
+        if (item.monthKey) monthsSet.add(item.monthKey);
+      });
+      const sorted = [...monthsSet].sort().reverse();
+      const container = document.getElementById('monthlyQuickChips');
+
+      container.innerHTML = sorted.map(mk => {
+        const m = getMonthMetrics(mk);
+        const active = mk === selectedMonth;
+        const cls = active
+          ? 'bg-gradient-to-r from-alciv-700 to-pinkpop-500 text-white shadow-md border-transparent'
+          : 'bg-pinkpop-50 text-alciv-800 border-pinkpop-200 hover:bg-pinkpop-100';
+        return `
+          <button
+            type="button"
+            onclick="handleMonthChange('${mk}')"
+            class="px-3.5 py-2 rounded-2xl border text-xs font-bold whitespace-nowrap transition active:scale-95 flex items-center gap-2 ${cls}"
+          >
+            <span>${formatMonthLabel(mk)}</span>
+            <span class="px-1.5 py-0.5 rounded-lg text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-white text-pinkpop-600'}">
+              ${m.teams.length} Tim
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderKPIs() {
+      const m = getMonthMetrics(selectedMonth);
+      const lunasCount = m.teams.filter(t => t.status === 'Lunas').length;
+      const monthLabel = formatMonthLabel(selectedMonth);
+
+      document.getElementById('labelMonthTeamForm').textContent = monthLabel;
+      document.getElementById('labelMonthTeamTable').textContent = `(${monthLabel})`;
+      document.getElementById('labelMonthCrewTable').textContent = `(${monthLabel})`;
+      document.getElementById('labelMonthExpenseTable').textContent = `(${monthLabel})`;
+      document.getElementById('labelMonthSyncHeader').textContent = monthLabel;
+
+      const kpiHtml = `
+        <div class="bg-white rounded-3xl p-5 border border-pinkpop-100 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Tim Mendaftar</p>
+          <p class="font-display font-extrabold text-2xl text-alciv-900 mt-1">${m.teams.length} Tim</p>
+          <p class="text-[11px] font-semibold text-pinkpop-600 mt-1">${lunasCount} Lunas · ${m.teams.length - lunasCount} Belum</p>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border border-pinkpop-100 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pemasukan Lunas</p>
+          <p class="font-display font-extrabold text-xl sm:text-2xl text-emerald-600 mt-1">${formatRupiah(m.totalPaidIncome)}</p>
+          <p class="text-[11px] text-slate-400 mt-1">Tersinkron ke HUB</p>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border border-pinkpop-100 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pengeluaran Ops</p>
+          <p class="font-display font-extrabold text-xl sm:text-2xl text-rose-600 mt-1">${formatRupiah(m.totalExpense)}</p>
+          <p class="text-[11px] text-slate-400 mt-1">${m.expenses.length} transaksi</p>
+        </div>
+        <div class="bg-gradient-to-br from-alciv-800 to-pinkpop-600 text-white rounded-3xl p-5 shadow-md">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-pinkpop-100">Laba Bersih</p>
+          <p class="font-display font-extrabold text-xl sm:text-2xl text-white mt-1">${formatRupiah(m.netProfit)}</p>
+          <p class="text-[11px] text-pinkpop-100 mt-1">${monthLabel}</p>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border border-pinkpop-100 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Crew Bertugas</p>
+          <p class="font-display font-extrabold text-2xl text-alciv-700 mt-1">${m.crews.length} Orang</p>
+          <p class="text-[11px] text-slate-400 mt-1">On-Duty bulan ini</p>
+        </div>
+      `;
+
+      document.getElementById('kpiCards').innerHTML = kpiHtml;
+      document.getElementById('syncSummaryCards').innerHTML = kpiHtml;
+    }
+
+    // ========================================================
+    // CRUD TAB 1: PENDAFTARAN TIM
+    // ========================================================
+    function submitTeam(e) {
+      e.preventDefault();
+      const date = document.getElementById('tmDate').value;
+      const monthKey = date ? date.slice(0, 7) : selectedMonth;
+      const db = loadFFData();
+
+      db.teams.unshift({
+        id: 'tm-' + Date.now(),
+        monthKey,
+        name: document.getElementById('tmName').value.trim(),
+        category: document.getElementById('tmCategory').value.trim(),
+        contact: document.getElementById('tmContact').value.trim(),
+        date,
+        fee: Number(document.getElementById('tmFee').value) || 0,
+        status: document.getElementById('tmStatus').value
+      });
+
+      saveFFData(db);
+      selectedMonth = monthKey;
+      document.getElementById('monthSelector').value = monthKey;
+      document.getElementById('tmName').value = '';
+      document.getElementById('tmCategory').value = '';
+      document.getElementById('tmContact').value = '';
+
+      syncCurrentMonthToHub(false);
+      renderAll();
+      showToast('Pendaftaran tim berhasil disimpan & disinkronkan!');
+    }
+
+    function toggleTeamPayment(id) {
+      const db = loadFFData();
+      const team = db.teams.find(t => t.id === id);
+      if (!team) return;
+      team.status = team.status === 'Lunas' ? 'Belum Lunas' : 'Lunas';
+      saveFFData(db);
+      syncCurrentMonthToHub(false);
+      renderAll();
+      showToast(`Status "${team.name}" diubah menjadi ${team.status}.`);
+    }
+
+    function deleteTeam(id) {
+      const db = loadFFData();
+      db.teams = db.teams.filter(t => t.id !== id);
+      saveFFData(db);
+      syncCurrentMonthToHub(false);
+      renderAll();
+      showToast('Data tim berhasil dihapus.');
+    }
+
+    function openEditTeamModal(id) {
+      const db = loadFFData();
+      const t = db.teams.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('etId').value = t.id;
+      document.getElementById('etName').value = t.name;
+      document.getElementById('etCategory').value = t.category;
+      document.getElementById('etDate').value = t.date;
+      document.getElementById('etContact').value = t.contact;
+      document.getElementById('etFee').value = t.fee;
+      document.getElementById('etStatus').value = t.status;
+      document.getElementById('editTeamModal').classList.remove('hidden');
+    }
+
+    function closeEditTeamModal() {
+      document.getElementById('editTeamModal').classList.add('hidden');
+    }
+
+    function saveEditTeam(e) {
+      e.preventDefault();
+      const id = document.getElementById('etId').value;
+      const date = document.getElementById('etDate').value;
+      const db = loadFFData();
+      const idx = db.teams.findIndex(t => t.id === id);
+      if (idx !== -1) {
+        db.teams[idx] = {
+          ...db.teams[idx],
+          monthKey: date ? date.slice(0, 7) : selectedMonth,
+          name: document.getElementById('etName').value.trim(),
+          category: document.getElementById('etCategory').value.trim(),
+          date,
+          contact: document.getElementById('etContact').value.trim(),
+          fee: Number(document.getElementById('etFee').value) || 0,
+          status: document.getElementById('etStatus').value
+        };
+        saveFFData(db);
+        syncCurrentMonthToHub(false);
+        renderAll();
+        showToast('Data tim berhasil diperbarui!');
+      }
+      closeEditTeamModal();
+    }
+
+    function renderTeamsTable() {
+      const q = (document.getElementById('teamSearchInput').value || '').trim().toLowerCase();
+      const { teams } = getMonthMetrics(selectedMonth);
+      const filtered = teams.filter(t =>
+        t.name.toLowerCase().includes(q) ||
+        t.contact.toLowerCase().includes(q) ||
+        t.category.toLowerCase().includes(q)
+      );
+
+      const tbody = document.getElementById('teamsTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-sm">Belum ada tim terdaftar pada bulan ${formatMonthLabel(selectedMonth)}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((t, idx) => {
+        const isPaid = t.status === 'Lunas';
+        return `
+          <tr class="${idx % 2 === 1 ? 'bg-pinkpop-50/30' : 'bg-white'} hover:bg-alciv-50/60 transition">
+            <td class="py-3.5 px-4 text-center font-bold text-slate-400">${idx + 1}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${formatDateID(t.date)}</td>
+            <td class="py-3.5 px-4 font-bold text-alciv-900">${escapeHtml(t.name)}</td>
+            <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-lg bg-alciv-100 text-alciv-800 text-[10px] font-bold">${escapeHtml(t.category)}</span></td>
+            <td class="py-3.5 px-4 text-slate-600">${escapeHtml(t.contact)}</td>
+            <td class="py-3.5 px-4 text-right font-extrabold text-alciv-900 whitespace-nowrap">${formatRupiah(t.fee)}</td>
+            <td class="py-3.5 px-4 text-center">
+              <button
+                type="button"
+                onclick="toggleTeamPayment('${t.id}')"
+                title="Klik untuk ubah status bayar"
+                class="px-3 py-1 rounded-full text-[11px] font-bold border transition active:scale-95 ${
+                  isPaid
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200 hover:bg-emerald-200'
+                    : 'bg-pinkpop-100 text-pinkpop-700 border-pinkpop-200 hover:bg-pinkpop-200'
+                }"
+              >
+                ${escapeHtml(t.status)}
+              </button>
+            </td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="openEditTeamModal('${t.id}')" class="px-2.5 py-1 rounded-lg bg-alciv-100 hover:bg-alciv-200 text-alciv-800 text-[11px] font-bold">Edit</button>
+                <button type="button" onclick="deleteTeam('${t.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ========================================================
+    // CRUD TAB 2: CREW BERTUGAS
+    // ========================================================
+    function submitCrew(e) {
+      e.preventDefault();
+      const date = document.getElementById('crDate').value;
+      const monthKey = date ? date.slice(0, 7) : selectedMonth;
+      const db = loadFFData();
+
+      db.crews.unshift({
+        id: 'cr-' + Date.now(),
+        monthKey,
+        name: document.getElementById('crName').value.trim(),
+        role: document.getElementById('crRole').value.trim(),
+        date,
+        note: document.getElementById('crNote').value.trim()
+      });
+
+      saveFFData(db);
+      document.getElementById('crName').value = '';
+      document.getElementById('crRole').value = '';
+      document.getElementById('crNote').value = '';
+      syncCurrentMonthToHub(false);
+      renderAll();
+      showToast('Crew bertugas berhasil ditambahkan & disinkronkan!');
+    }
+
+    function deleteCrew(id) {
+      const db = loadFFData();
+      db.crews = db.crews.filter(c => c.id !== id);
+      saveFFData(db);
+      syncCurrentMonthToHub(false);
+      renderAll();
+      showToast('Data crew berhasil dihapus.');
+    }
+
+    function renderCrewsTable() {
+      const { crews } = getMonthMetrics(selectedMonth);
+      const tbody = document.getElementById('crewsTableBody');
+      if (crews.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400 text-sm">Belum ada crew bertugas pada bulan ${formatMonthLabel(selectedMonth)}.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = crews.map((c, idx) => `
+        <tr class="${idx % 2 === 1 ? 'bg-pinkpop-50/30' : 'bg-white'} hover:bg-alciv-50/60 transition">
+          <td class="py-3.5 px-4 text-center font-bold text-slate-400">${idx + 1}</td>
+          <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${formatDateID(c.date)}</td>
+          <td class="py-3.5 px-4 font-bold text-alciv-900">${escapeHtml(c.name)}</td>
+          <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-lg bg-pinkpop-100 text-pinkpop-700 text-[10px] font-bold">${escapeHtml(c.role)}</span></td>
+          <td class="py-3.5 px-4 text-slate-600">${escapeHtml(c.note || '-')}</td>
+          <td class="py-3.5 px-4 text-center">
+            <button type="button" onclick="deleteCrew('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ========================================================
+    // CRUD TAB 3: PENGELUARAN OPERASIONAL
+    // ========================================================
+    function submitExpense(e) {
+      e.preventDefault();
+      const date = document.getElementById('exDate').value;
+      const monthKey = date ? date.slice(0, 7) : selectedMonth;
+      const db = loadFFData();
+
+      db.expenses.unshift({
+        id: 'ex-' + Date.now(),
+        monthKey,
+        name: document.getElementById('exName').value.trim(),
+        category: document.getElementById('exCategory').value,
+        date,
+        amount: Number(document.getElementById('exAmount').value) || 0,
+        note: document.getElementById('exNote').value.trim()
+      });
+
+      saveFFData(db);
+      document.getElementById('exName').value = '';
+      document.getElementById('exAmount').value = '';
+      document.getElementById('exNote').value = '';
+      syncCurrentMonthToHub(false);
+      renderAll();
+      showToast('Pengeluaran operasional berhasil dicatat!');
+    }
+
+    function deleteExpense(id) {
+      const db = loadFFData();
+      db.expenses = db.expenses.filter(ex => ex.id !== id);
+      saveFFData(db);
+      syncCurrentMonthToHub(false);
+      renderAll();
+      showToast('Pengeluaran berhasil dihapus.');
+    }
+
+    function renderExpensesTable() {
+      const { expenses } = getMonthMetrics(selectedMonth);
+      const tbody = document.getElementById('expensesTableBody');
+      if (expenses.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">Belum ada pengeluaran pada bulan ${formatMonthLabel(selectedMonth)}.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = expenses.map((ex, idx) => `
+        <tr class="${idx % 2 === 1 ? 'bg-pinkpop-50/30' : 'bg-white'} hover:bg-alciv-50/60 transition">
+          <td class="py-3.5 px-4 text-center font-bold text-slate-400">${idx + 1}</td>
+          <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${formatDateID(ex.date)}</td>
+          <td class="py-3.5 px-4 font-bold text-alciv-900">${escapeHtml(ex.name)}</td>
+          <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-lg bg-alciv-100 text-alciv-800 text-[10px] font-bold">${escapeHtml(ex.category)}</span></td>
+          <td class="py-3.5 px-4 text-slate-600">${escapeHtml(ex.note || '-')}</td>
+          <td class="py-3.5 px-4 text-right font-extrabold text-rose-600 whitespace-nowrap">${formatRupiah(ex.amount)}</td>
+          <td class="py-3.5 px-4 text-center">
+            <button type="button" onclick="deleteExpense('${ex.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ========================================================
+    // SALIN LAPORAN WA & EXPORT CSV
+    // ========================================================
+    function copyWhatsAppReport() {
+      const m = getMonthMetrics(selectedMonth);
+      const monthLabel = formatMonthLabel(selectedMonth);
+      const text = [
+        `*LAPORAN ALCIV FUN FUTSAL — ${monthLabel.toUpperCase()}*`,
+        `────────────────────────`,
+        `• Total Tim Daftar: ${m.teams.length} Tim`,
+        `• Pemasukan Lunas: ${formatRupiah(m.totalPaidIncome)}`,
+        `• Pengeluaran Operasional: ${formatRupiah(m.totalExpense)}`,
+        `• *Laba Bersih: ${formatRupiah(m.netProfit)}*`,
+        `• Crew Bertugas: ${m.crews.map(c => c.name).join(', ') || '-'}`,
+        `────────────────────────`,
+        `Data telah disinkronkan ke ALCIV Activity HUB.`
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Laporan WhatsApp berhasil disalin!');
+      } catch (err) {
+        showToast('Gagal menyalin laporan.', true);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function exportMonthlyCSV() {
+      const m = getMonthMetrics(selectedMonth);
+      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      const rows = [
+        ['TIPE', 'TANGGAL', 'NAMA / TIM', 'KATEGORI / PERAN', 'STATUS / CATATAN', 'NOMINAL'],
+        ...m.teams.map(t => ['TIM', t.date, t.name, t.category, t.status, t.fee]),
+        ...m.crews.map(c => ['CREW', c.date, c.name, c.role, c.note, 0]),
+        ...m.expenses.map(e => ['PENGELUARAN', e.date, e.name, e.category, e.note, -e.amount])
+      ];
+      const csv = rows.map(r => r.map(esc).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ALCIV_Fun_Futsal_${selectedMonth}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Export CSV bulan ${formatMonthLabel(selectedMonth)} berhasil!`);
+    }
+
+    function renderAll() {
+      renderMonthlyQuickChips();
+      renderKPIs();
+      renderTeamsTable();
+      renderCrewsTable();
+      renderExpensesTable();
+    }
+
+    // ========================================================
+    // INISIALISASI
+    // ========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFFData();
+      const defaultDate = getDefaultDateForMonth(selectedMonth);
+      document.getElementById('tmDate').value = defaultDate;
+      document.getElementById('crDate').value = defaultDate;
+      document.getElementById('exDate').value = defaultDate;
+
+      try {
+        const meta = JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{}');
+        if (meta.lastSync) {
+          document.getElementById('lastSyncTimestamp').textContent = meta.lastSync;
+        }
+      } catch (e) {}
+
+      renderAll();
+      syncCurrentMonthToHub(false);
+    });
+  </script>
+
+  <!-- ======================================================== -->
+  <!-- INTEGRASI CLOUD GOOGLE SHEETS (AUTO-SYNC /exec)          -->
+  <!-- ======================================================== -->
+  <script>
+    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxmt3nETeW6qB6hqWxnUcc2rYWGYtIDReTh-wbIcThx6AV_8mD-4Fq97vy1sZeVYuY47w/exec';
+
+    async function pushFunFutsalToCloud(rows) {
+      try {
+        await fetch(CLOUD_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sheet: 'Fun_Futsal',
+            mode: 'replace',
+            rows: rows
+          })
+        });
+      } catch (err) {
+        console.warn('Gagal kirim Fun_Futsal:', err);
+      }
+    }
+
+    function buildFunFutsalRows(data) {
+      const rows = [];
+      (data.teams || []).forEach(t => {
+        rows.push([
+          t.monthKey || '',
+          t.id || '',
+          'TIM',
+          t.name || '',
+          `${t.category || ''} | ${t.contact || ''}`,
+          Number(t.fee) || 0,
+          t.status || '',
+          t.date || '',
+          'PIC-FUN-FUTSAL'
+        ]);
+      });
+      (data.crews || []).forEach(c => {
+        rows.push([
+          c.monthKey || '',
+          c.id || '',
+          'CREW',
+          c.name || '',
+          `${c.role || ''} | ${c.note || ''}`,
+          0,
+          'On-Duty',
+          c.date || '',
+          'PIC-FUN-FUTSAL'
+        ]);
+      });
+      (data.expenses || []).forEach(ex => {
+        rows.push([
+          ex.monthKey || '',
+          ex.id || '',
+          'PENGELUARAN',
+          ex.name || '',
+          `${ex.category || ''} | ${ex.note || ''}`,
+          -(Number(ex.amount) || 0),
+          'Keluar',
+          ex.date || '',
+          'PIC-FUN-FUTSAL'
+        ]);
+      });
+      return rows;
+    }
+
+    const _origSaveFFData = window.saveFFData;
+    window.saveFFData = function(data) {
+      if (typeof _origSaveFFData === 'function') {
+        _origSaveFFData(data);
+      } else {
+        localStorage.setItem('alciv_fun_futsal_monthly_v1', JSON.stringify(data));
+      }
+      pushFunFutsalToCloud(buildFunFutsalRows(data));
+    };
+  </script>
+
+</body>
+</html>

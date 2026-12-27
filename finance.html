@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alciv Studio — Struk Klien & Invoice Crew</title>
+  <title>ALCIV HUB — Finance (Rahasia Admin)</title>
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -97,6 +97,14 @@
       border-radius: 999px;
     }
 
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.2s ease-out forwards;
+    }
+
     @media print {
       body {
         background: #ffffff !important;
@@ -134,556 +142,675 @@
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
   <!-- Toast / Notifikasi -->
-  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-[100] hidden transform transition-all duration-300 translate-y-4 opacity-0">
     <div id="toastInner" class="flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border text-sm font-medium bg-alciv-900 text-white border-gold-400/40">
       <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-gold-400 shrink-0"></span>
       <span id="toastText">Berhasil diproses</span>
     </div>
   </div>
 
-  <!-- Header Navigasi Utama -->
-  <header class="no-print studio-header-bg text-white shadow-lg sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div class="relative z-10">
-        <div class="flex items-center gap-2">
-          <h1 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight leading-none">
-            ALCIV <span class="text-gold-300">STUDIO</span>
-          </h1>
-          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-gold-300 border border-gold-300/30">
-            Keuangan &amp; Struk
-          </span>
-        </div>
-        <p class="text-xs sm:text-sm text-purple-100 mt-1">
-          Cetak Struk Klien Realtime &amp; Invoice Gaji Bulanan Crew
+  <!-- ======================================================== -->
+  <!-- HALAMAN LOGIN RAHASIA KHUSUS ADMIN                       -->
+  <!-- ======================================================== -->
+  <div id="loginScreen" class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 studio-header-bg">
+    <div class="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-purple-200/60 animate-pop-in">
+      <div class="bg-alciv-900 px-6 py-7 text-center text-white relative">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-rose-500 text-white mb-3">
+          🔒 Rahasia — Khusus Admin
+        </span>
+        <h1 class="font-display font-extrabold text-3xl tracking-tight">
+          ALCIV <span class="text-gold-300">FINANCE</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-purple-200 mt-1.5">
+          Sistem Struk Klien, Penggajian Crew &amp; Rekapan Keuangan
         </p>
+        <div class="mt-5 h-1 w-24 mx-auto rounded-full bg-gold-400"></div>
       </div>
 
-      <nav class="relative z-10 flex p-1 rounded-2xl bg-alciv-900/50 backdrop-blur border border-white/15 w-full md:w-auto">
-        <button id="tabBtnClient" onclick="switchTab('client')" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-gold-400 text-alciv-900 shadow">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          <span>Struk Klien</span>
+      <form onsubmit="handleAdminLogin(event)" class="p-6 sm:p-7 space-y-5">
+        <div>
+          <label for="loginIdInput" class="block text-xs font-bold uppercase tracking-wider text-alciv-800 mb-2">
+            ID Admin
+          </label>
+          <input
+            id="loginIdInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Masukkan ID Admin (contoh: ADMIN)"
+            class="w-full px-4 py-3.5 rounded-2xl border-2 border-purple-100 focus:border-alciv-600 focus:ring-4 focus:ring-alciv-100 outline-none text-sm font-semibold uppercase tracking-wide transition"
+          />
+          <p id="loginError" class="hidden text-xs font-semibold text-rose-600 mt-2"></p>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-2xl bg-alciv-600 hover:bg-alciv-700 text-white font-display font-bold text-sm shadow-lg shadow-alciv-600/25 transition active:scale-[0.98]"
+        >
+          Masuk ke Panel Finance
         </button>
-        <button id="tabBtnCrew" onclick="switchTab('crew')" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-purple-100 hover:text-white">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span>Gaji / Invoice Crew</span>
-        </button>
-        <button id="tabBtnRecap" onclick="switchTab('recap')" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-purple-100 hover:text-white">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          <span>Rekapan</span>
-          <span id="recapBadgeCount" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white">0</span>
-        </button>
-      </nav>
+      </form>
     </div>
-  </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <p class="relative z-10 text-xs text-purple-200 mt-6 text-center">
+      &copy; <span id="loginYear">2026</span> <strong class="text-gold-300">ALCIV HUB</strong> — Area Terbatas Khusus Admin.
+    </p>
+  </div>
 
-    <!-- TAB 1: STRUK KLIEN -->
-    <section id="sectionClient" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-      <div class="no-print lg:col-span-6 space-y-5">
-        <div class="bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
-          <div class="px-5 sm:px-6 py-4 bg-alciv-50 border-b border-purple-100 flex items-center justify-between">
-            <div>
-              <h2 class="font-display font-bold text-alciv-900 text-lg">Form Struk Klien</h2>
-              <p class="text-xs text-slate-500">Perubahan langsung tampil di pratinjau secara realtime.</p>
-            </div>
-            <button type="button" onclick="resetClientForm()" class="text-xs font-semibold text-alciv-700 hover:text-alciv-900 bg-white px-3 py-1.5 rounded-lg border border-purple-200 hover:border-purple-400 transition">
-              Reset Baru
+  <!-- ======================================================== -->
+  <!-- APLIKASI UTAMA FINANCE (HANYA TAMPIL SETELAH LOGIN ADMIN)-->
+  <!-- ======================================================== -->
+  <div id="mainApp" class="hidden flex-1 flex flex-col">
+
+    <!-- Header Navigasi Utama -->
+    <header class="no-print studio-header-bg text-white shadow-lg sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="relative z-10">
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight leading-none">
+              ALCIV <span class="text-gold-300">FINANCE</span>
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/90 text-white">
+              Admin Only
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-purple-100 mt-1">
+            Cetak Struk Klien Realtime &amp; Penggajian Crew Terintegrasi ID
+          </p>
+        </div>
+
+        <div class="relative z-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <nav class="flex p-1 rounded-2xl bg-alciv-900/50 backdrop-blur border border-white/15 w-full sm:w-auto">
+            <button id="tabBtnClient" onclick="switchTab('client')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-gold-400 text-alciv-900 shadow">
+              <span>Struk Klien</span>
+            </button>
+            <button id="tabBtnCrew" onclick="switchTab('crew')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-purple-100 hover:text-white">
+              <span>Gaji Crew</span>
+            </button>
+            <button id="tabBtnRecap" onclick="switchTab('recap')" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-purple-100 hover:text-white">
+              <span>Rekapan</span>
+              <span id="recapBadgeCount" class="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white">0</span>
+            </button>
+          </nav>
+
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" onclick="syncFinanceFromCloud(true)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-alciv-500 text-white text-xs font-semibold transition active:scale-95" title="Sinkronkan ulang dari Google Sheets">
+              ↻ Sync
+            </button>
+            <button type="button" onclick="handleLogout()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-rose-500 text-white text-xs font-semibold transition active:scale-95" title="Keluar dari Panel Finance">
+              Keluar
             </button>
           </div>
+        </div>
+      </div>
+    </header>
 
-          <div class="p-5 sm:p-6 space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+      <!-- TAB 1: STRUK KLIEN -->
+      <section id="sectionClient" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div class="no-print lg:col-span-6 space-y-5">
+          <div class="bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
+            <div class="px-5 sm:px-6 py-4 bg-alciv-50 border-b border-purple-100 flex items-center justify-between">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor Struk / Invoice</label>
-                <input id="cInvoiceNo" type="text" oninput="renderClientPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm font-medium transition" placeholder="ALC-20261227-001" />
+                <h2 class="font-display font-bold text-alciv-900 text-lg">Form Struk Klien</h2>
+                <p class="text-xs text-slate-500">Perubahan langsung tampil di pratinjau secara realtime.</p>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal &amp; Waktu</label>
-                <input id="cDateTime" type="datetime-local" oninput="renderClientPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition" />
-              </div>
+              <button type="button" onclick="resetClientForm()" class="text-xs font-semibold text-alciv-700 hover:text-alciv-900 bg-white px-3 py-1.5 rounded-lg border border-purple-200 hover:border-purple-400 transition">
+                Reset Baru
+              </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Klien</label>
-                <input id="cClientName" type="text" value="Budi Santoso" oninput="renderClientPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition" placeholder="Contoh: PT Maju Jaya / Andi" />
+            <div class="p-5 sm:p-6 space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor Struk / Invoice</label>
+                  <input id="cInvoiceNo" type="text" oninput="renderClientPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm font-medium transition" placeholder="ALC-20261227-001" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal &amp; Waktu</label>
+                  <input id="cDateTime" type="datetime-local" oninput="renderClientPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition" />
+                </div>
               </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Klien</label>
+                  <input id="cClientName" type="text" value="Budi Santoso" oninput="renderClientPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition" placeholder="Contoh: PT Maju Jaya / Andi" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">No. WhatsApp Klien</label>
+                  <input id="cClientPhone" type="tel" value="081234567890" oninput="renderClientPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition" placeholder="0812xxxx" />
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold uppercase tracking-wider text-alciv-700">Daftar Layanan / Kegiatan</label>
+                  <button type="button" onclick="addClientItem()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-alciv-600 hover:bg-alciv-700 text-white text-xs font-semibold shadow-sm transition">
+                    + Tambah Item
+                  </button>
+                </div>
+                <div id="clientItemsContainer" class="space-y-3"></div>
+              </div>
+
+              <div class="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Diskon (Rp)</label>
+                  <input id="cDiscount" type="number" min="0" value="0" oninput="renderClientPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">DP / Dibayar (Rp)</label>
+                  <input id="cDownPayment" type="number" min="0" value="0" oninput="renderClientPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Pembayaran</label>
+                  <select id="cStatus" onchange="renderClientPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm font-semibold bg-white transition">
+                    <option value="Lunas">Lunas</option>
+                    <option value="DP">DP (Sebagian)</option>
+                    <option value="Belum Lunas">Belum Lunas</option>
+                  </select>
+                </div>
+              </div>
+
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">No. WhatsApp Klien</label>
-                <input id="cClientPhone" type="tel" value="081234567890" oninput="renderClientPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition" placeholder="0812xxxx" />
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan / Info Pembayaran</label>
+                <textarea id="cNote" rows="2" oninput="renderClientPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition">Terima kasih telah mempercayakan proyek kreatif Anda bersama Alciv Studio.</textarea>
               </div>
             </div>
+          </div>
+        </div>
 
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-bold uppercase tracking-wider text-alciv-700">Daftar Layanan / Kegiatan</label>
-                <button type="button" onclick="addClientItem()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-alciv-600 hover:bg-alciv-700 text-white text-xs font-semibold shadow-sm transition">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                  </svg>
-                  Tambah Item
-                </button>
+        <div class="lg:col-span-6 space-y-4 lg:sticky lg:top-24">
+          <div class="no-print flex items-center justify-between px-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <h3 class="text-sm font-bold text-alciv-900">Pratinjau Struk (Realtime)</h3>
+            </div>
+            <span class="text-xs text-slate-500">Siap Cetak, PDF &amp; PNG/JPEG</span>
+          </div>
+
+          <div class="print-area-wrapper">
+            <div id="clientReceiptCapture" class="print-card bg-white rounded-3xl shadow-xl border border-purple-100 overflow-hidden max-w-xl mx-auto">
+              <div class="studio-header-bg px-6 py-5 text-white">
+                <div class="flex items-start justify-between gap-4 relative z-10">
+                  <div>
+                    <h4 class="font-display font-extrabold text-xl leading-tight tracking-tight">ALCIV <span class="text-gold-300">STUDIO</span></h4>
+                    <p class="text-[11px] text-purple-100 mt-0.5">Creative Production &amp; Digital Media</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-[10px] uppercase tracking-widest text-gold-300 font-bold">Struk Klien</p>
+                    <p id="prevClientInvoice" class="font-mono text-xs font-semibold text-white mt-0.5">ALC-20261227-001</p>
+                  </div>
+                </div>
+                <div class="mt-4 h-1 w-full rounded-full bg-gold-400"></div>
               </div>
-              <div id="clientItemsContainer" class="space-y-3"></div>
+
+              <div class="p-6 space-y-5">
+                <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-dashed border-purple-200">
+                  <div class="space-y-1">
+                    <p class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Kepada Klien</p>
+                    <p id="prevClientName" class="text-sm font-bold text-alciv-900">Budi Santoso</p>
+                    <p id="prevClientPhone" class="text-xs text-slate-500">081234567890</p>
+                  </div>
+                  <div class="text-right space-y-1.5">
+                    <span id="prevClientStatusBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">LUNAS</span>
+                    <p id="prevClientDate" class="text-[11px] text-slate-500 font-medium">27 Des 2026, 21:17</p>
+                  </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-alciv-50 text-alciv-800 text-[11px] uppercase tracking-wider">
+                        <th class="py-2.5 px-3 rounded-l-lg font-bold">Layanan / Kegiatan</th>
+                        <th class="py-2.5 px-2 text-center font-bold w-12">Qty</th>
+                        <th class="py-2.5 px-2 text-right font-bold">Harga</th>
+                        <th class="py-2.5 px-3 rounded-r-lg text-right font-bold">Subtotal</th>
+                      </tr>
+                    </thead>
+                    <tbody id="prevClientItems" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                  </table>
+                </div>
+
+                <div class="bg-alciv-50/70 rounded-2xl p-4 space-y-2 border border-purple-100">
+                  <div class="flex justify-between text-xs text-slate-600">
+                    <span>Subtotal</span>
+                    <span id="prevClientSubtotal" class="font-semibold text-slate-800">Rp 0</span>
+                  </div>
+                  <div id="prevClientDiscountRow" class="flex justify-between text-xs text-slate-600 hidden">
+                    <span>Diskon</span>
+                    <span id="prevClientDiscount" class="font-semibold text-rose-600">- Rp 0</span>
+                  </div>
+                  <div class="pt-2 border-t border-purple-200 flex justify-between items-center">
+                    <span class="font-display font-bold text-alciv-900 text-sm">TOTAL TAGIHAN</span>
+                    <span id="prevClientTotal" class="font-display font-extrabold text-alciv-800 text-lg bg-gold-300/60 px-2.5 py-0.5 rounded-lg">Rp 0</span>
+                  </div>
+                  <div id="prevClientDPRow" class="flex justify-between text-xs text-slate-600 pt-1 hidden">
+                    <span>DP / Telah Dibayar</span>
+                    <span id="prevClientDP" class="font-semibold text-emerald-700">Rp 0</span>
+                  </div>
+                  <div id="prevClientBalanceRow" class="flex justify-between text-xs font-bold pt-1 hidden">
+                    <span class="text-alciv-900">Sisa Pembayaran</span>
+                    <span id="prevClientBalance" class="text-alciv-700">Rp 0</span>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-dashed border-purple-200 text-center space-y-1.5">
+                  <p id="prevClientNote" class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">Terima kasih telah mempercayakan proyek kreatif Anda bersama Alciv Studio.</p>
+                  <p class="text-[10px] font-semibold uppercase tracking-widest text-alciv-600 pt-1">★ Powered by Alciv Studio ★</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="no-print space-y-2.5 max-w-xl mx-auto">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <button type="button" onclick="printClientReceipt()" class="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-alciv-800 hover:bg-alciv-900 text-white text-xs font-semibold shadow-sm transition active:scale-95">Cetak</button>
+              <button type="button" onclick="exportClientPDF()" class="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition active:scale-95">PDF</button>
+              <button type="button" onclick="exportClientImage('png')" class="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-alciv-600 hover:bg-alciv-700 text-white text-xs font-semibold shadow-sm transition active:scale-95">PNG</button>
+              <button type="button" onclick="exportClientImage('jpeg')" class="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-gold-400 hover:bg-gold-500 text-alciv-900 text-xs font-bold shadow-sm transition active:scale-95">JPEG</button>
+              <button type="button" onclick="shareClientWhatsApp()" class="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition active:scale-95">WA</button>
+            </div>
+            <button type="button" onclick="logClientTransaction('Tersimpan', true)" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-alciv-50 text-alciv-800 border-2 border-purple-200 hover:border-alciv-500 text-xs sm:text-sm font-bold shadow-sm transition active:scale-[0.99]">
+              Simpan ke Rekapan Klien &amp; Sheets
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: INVOICE CREW (TERINTEGRASI ID CREW) -->
+      <section id="sectionCrew" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div class="no-print lg:col-span-6 space-y-5">
+          <div class="bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
+            <div class="px-5 sm:px-6 py-4 bg-alciv-50 border-b border-purple-100 flex items-center justify-between">
+              <div>
+                <h2 class="font-display font-bold text-alciv-900 text-lg">Form Invoice Crew</h2>
+                <p class="text-xs text-slate-500">Pilih ID Crew agar kode penggajian terhubung otomatis.</p>
+              </div>
+              <button type="button" onclick="resetCrewForm()" class="text-xs font-semibold text-alciv-700 hover:text-alciv-900 bg-white px-3 py-1.5 rounded-lg border border-purple-200 hover:border-purple-400 transition">
+                Reset Baru
+              </button>
             </div>
 
-            <div class="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Diskon (Rp)</label>
-                <input id="cDiscount" type="number" min="0" value="0" oninput="renderClientPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition" />
+            <div class="p-5 sm:p-6 space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-alciv-800 mb-1.5">Pilih ID Crew (Kode Gaji)</label>
+                  <select id="crCrewIdSelect" onchange="handleCrewIdSelect()" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-purple-200 bg-alciv-50/60 focus:border-alciv-600 outline-none text-sm font-semibold transition"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Bulan / Periode Gaji</label>
+                  <input id="crPeriod" type="text" value="Desember 2026" oninput="renderCrewPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm font-medium transition" />
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">DP / Dibayar (Rp)</label>
-                <input id="cDownPayment" type="number" min="0" value="0" oninput="renderClientPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition" />
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Crew</label>
+                  <input id="crName" type="text" oninput="renderCrewPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">No. WhatsApp / Telepon Crew</label>
+                  <input id="crPhone" type="tel" placeholder="0812xxxx" oninput="renderCrewPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition" />
+                </div>
               </div>
+
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold uppercase tracking-wider text-alciv-700">Daftar Kegiatan &amp; Fee</label>
+                  <button type="button" onclick="addCrewItem()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-alciv-600 hover:bg-alciv-700 text-white text-xs font-semibold shadow-sm transition">
+                    + Tambah Kegiatan
+                  </button>
+                </div>
+                <div class="hidden sm:grid grid-cols-12 gap-2 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <div class="col-span-1 text-center">No</div>
+                  <div class="col-span-6">Nama Kegiatan</div>
+                  <div class="col-span-4">Fee (Rp)</div>
+                  <div class="col-span-1"></div>
+                </div>
+                <div id="crewItemsContainer" class="space-y-2.5"></div>
+                <div class="mt-3 flex items-center justify-between px-4 py-3 rounded-2xl bg-alciv-900 text-white">
+                  <span class="text-xs uppercase tracking-wider font-bold text-gold-300">Total Fee Otomatis</span>
+                  <span id="formCrewTotal" class="font-display font-extrabold text-lg text-gold-300">Rp 0</span>
+                </div>
+              </div>
+
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Pembayaran</label>
-                <select id="cStatus" onchange="renderClientPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm font-semibold bg-white transition">
-                  <option value="Lunas">Lunas</option>
-                  <option value="DP">DP (Sebagian)</option>
-                  <option value="Belum Lunas">Belum Lunas</option>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan / Info Rekening Transfer</label>
+                <textarea id="crNote" rows="2" oninput="renderCrewPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition">Terima kasih atas kerja keras dan kontribusi luar biasa di Alciv Studio bulan ini!</textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-4 lg:sticky lg:top-24">
+          <div class="no-print flex items-center justify-between px-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-gold-400"></span>
+              <h3 class="text-sm font-bold text-alciv-900">Pratinjau Invoice Crew (Realtime)</h3>
+            </div>
+            <span class="text-xs text-slate-500">Format PDF / PNG / JPEG / WA</span>
+          </div>
+
+          <div class="print-area-wrapper">
+            <div id="crewInvoiceCapture" class="print-card bg-white rounded-3xl shadow-xl border border-purple-100 overflow-hidden max-w-xl mx-auto">
+              <div class="studio-header-bg px-6 py-5 text-white">
+                <div class="flex items-start justify-between gap-4 relative z-10">
+                  <div>
+                    <h4 class="font-display font-extrabold text-xl leading-tight tracking-tight">ALCIV <span class="text-gold-300">STUDIO</span></h4>
+                    <p class="text-[11px] text-purple-100 mt-0.5">Rekap Gaji &amp; Fee Bulanan Crew</p>
+                  </div>
+                  <div class="text-right">
+                    <span class="inline-block px-2.5 py-1 rounded-lg bg-gold-400 text-alciv-900 font-bold text-[11px]">INVOICE CREW</span>
+                    <p id="prevCrewPeriod" class="text-xs font-semibold text-purple-100 mt-1.5">Desember 2026</p>
+                  </div>
+                </div>
+                <div class="mt-4 h-1 w-full rounded-full bg-gold-400"></div>
+              </div>
+
+              <div class="p-6 space-y-5">
+                <div class="bg-alciv-50 rounded-2xl p-4 border border-purple-100 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p class="text-[10px] uppercase tracking-wider font-bold text-alciv-600">Kode / ID Crew</p>
+                    <p id="prevCrewIdBadge" class="inline-block font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-alciv-800 text-gold-300 mt-0.5">ALC-001</p>
+                    <p id="prevCrewName" class="text-base font-display font-bold text-alciv-900 mt-1">Dieto Pratama</p>
+                  </div>
+                  <div class="text-left sm:text-right">
+                    <p class="text-[10px] uppercase tracking-wider font-bold text-alciv-600">No. Telepon / WA</p>
+                    <p id="prevCrewPhone" class="text-sm font-semibold text-slate-700 mt-0.5">-</p>
+                  </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-alciv-800 text-white text-[11px] uppercase tracking-wider">
+                        <th class="py-2.5 px-3 rounded-l-lg font-bold text-center w-12">No</th>
+                        <th class="py-2.5 px-3 font-bold">Nama Kegiatan</th>
+                        <th class="py-2.5 px-3 rounded-r-lg text-right font-bold">Fee</th>
+                      </tr>
+                    </thead>
+                    <tbody id="prevCrewItems" class="divide-y divide-purple-100 text-xs sm:text-sm"></tbody>
+                  </table>
+                </div>
+
+                <div class="rounded-2xl bg-gradient-to-r from-alciv-800 to-alciv-600 p-4 sm:p-5 text-white flex items-center justify-between shadow-md">
+                  <div>
+                    <p class="text-[10px] uppercase tracking-widest text-gold-300 font-bold">Total Keseluruhan</p>
+                    <p class="font-display font-bold text-base sm:text-lg">TOTAL FEE</p>
+                  </div>
+                  <div class="bg-gold-400 text-alciv-900 px-4 py-2 rounded-xl font-display font-extrabold text-lg sm:text-xl shadow-sm">
+                    <span id="prevCrewTotal">Rp 0</span>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-dashed border-purple-200 text-center space-y-1.5">
+                  <p id="prevCrewNote" class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">Terima kasih atas kerja keras dan kontribusi luar biasa di Alciv Studio bulan ini!</p>
+                  <p class="text-[10px] font-semibold uppercase tracking-widest text-alciv-600 pt-1">★ Alciv Studio — Finance &amp; HR ★</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="no-print space-y-2.5 max-w-xl mx-auto">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <button type="button" onclick="logCrewTransaction('Tersimpan', false); window.print();" class="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-alciv-800 hover:bg-alciv-900 text-white text-xs font-semibold shadow-sm transition active:scale-95">Cetak</button>
+              <button type="button" onclick="exportCrewPDF()" class="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition active:scale-95">PDF</button>
+              <button type="button" onclick="exportCrewImage('png')" class="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-alciv-600 hover:bg-alciv-700 text-white text-xs font-semibold shadow-sm transition active:scale-95">PNG</button>
+              <button type="button" onclick="exportCrewImage('jpeg')" class="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-gold-400 hover:bg-gold-500 text-alciv-900 text-xs font-bold shadow-sm transition active:scale-95">JPEG</button>
+              <button type="button" onclick="shareCrewWhatsApp()" class="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition active:scale-95">WA</button>
+            </div>
+            <button type="button" onclick="logCrewTransaction('Tersimpan', true)" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-alciv-50 text-alciv-800 border-2 border-purple-200 hover:border-alciv-500 text-xs sm:text-sm font-bold shadow-sm transition active:scale-[0.99]">
+              Simpan ke Rekapan Crew &amp; Sheets
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: REKAPAN DATA -->
+      <section id="sectionRecap" class="hidden space-y-6">
+        <div class="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100">
+          <div>
+            <h2 class="font-display font-bold text-alciv-900 text-lg sm:text-xl">Rekapan Keuangan &amp; Riwayat</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Tersimpan otomatis di browser &amp; tersinkron ke Google Sheets.</p>
+          </div>
+          <div class="flex p-1 rounded-2xl bg-alciv-50 border border-purple-200 w-full sm:w-auto shrink-0">
+            <button id="subTabBtnCrewRecap" type="button" onclick="switchRecapSubTab('crew')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-alciv-700 text-gold-300 shadow">
+              Rekapan Crew Digaji
+            </button>
+            <button id="subTabBtnClientRecap" type="button" onclick="switchRecapSubTab('client')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-alciv-700 hover:bg-white/60">
+              Rekapan Klien
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-BAGIAN A: REKAPAN CREW -->
+        <div id="subSectionCrewRecap" class="space-y-5">
+          <div id="crewRecapCapture" class="bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
+            <div class="studio-header-bg px-6 py-5 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div class="relative z-10">
+                <h3 class="font-display font-extrabold text-lg sm:text-xl tracking-tight">ALCIV <span class="text-gold-300">STUDIO</span> — Rekapan Crew Digaji</h3>
+                <p class="text-xs text-purple-100 mt-0.5">Daftar rekap pembayaran fee &amp; gaji bulanan crew berdasarkan ID</p>
+              </div>
+              <div class="relative z-10 flex items-center gap-2">
+                <label for="crewRecapMonthFilter" class="text-xs font-semibold text-gold-300">Filter Bulan:</label>
+                <select id="crewRecapMonthFilter" onchange="renderCrewRecap()" class="no-print px-3 py-1.5 rounded-xl bg-white text-alciv-900 text-xs font-bold outline-none shadow-sm">
+                  <option value="ALL">Semua Bulan</option>
                 </select>
+                <span id="crewRecapFilterLabel" class="text-xs font-semibold bg-white/15 px-2.5 py-1 rounded-lg border border-white/20 hidden">Semua Bulan</span>
               </div>
             </div>
 
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan / Info Pembayaran</label>
-              <textarea id="cNote" rows="2" oninput="renderClientPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition">Terima kasih telah mempercayakan proyek kreatif Anda bersama Alciv Studio.</textarea>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="lg:col-span-6 space-y-4 lg:sticky lg:top-24">
-        <div class="no-print flex items-center justify-between px-1">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <h3 class="text-sm font-bold text-alciv-900">Pratinjau Struk (Realtime)</h3>
-          </div>
-          <span class="text-xs text-slate-500">Siap Cetak, PDF &amp; PNG/JPEG</span>
-        </div>
-
-        <div class="print-area-wrapper">
-          <div id="clientReceiptCapture" class="print-card bg-white rounded-3xl shadow-xl border border-purple-100 overflow-hidden max-w-xl mx-auto">
-            <div class="studio-header-bg px-6 py-5 text-white">
-              <div class="flex items-start justify-between gap-4 relative z-10">
-                <div>
-                  <h4 class="font-display font-extrabold text-xl leading-tight tracking-tight">ALCIV <span class="text-gold-300">STUDIO</span></h4>
-                  <p class="text-[11px] text-purple-100 mt-0.5">Creative Production &amp; Digital Media</p>
+            <div class="p-5 sm:p-6 space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="rounded-2xl p-4 bg-alciv-50 border border-purple-200 flex items-center justify-between">
+                  <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-alciv-600">Total Crew Dibayar</p>
+                    <p id="recapTotalCrewCount" class="font-display font-extrabold text-2xl text-alciv-900 mt-1">0 Crew</p>
+                  </div>
                 </div>
-                <div class="text-right">
-                  <p class="text-[10px] uppercase tracking-widest text-gold-300 font-bold">Struk Klien</p>
-                  <p id="prevClientInvoice" class="font-mono text-xs font-semibold text-white mt-0.5">ALC-20261227-001</p>
-                </div>
-              </div>
-              <div class="mt-4 h-1 w-full rounded-full bg-gold-400"></div>
-            </div>
-
-            <div class="p-6 space-y-5">
-              <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-dashed border-purple-200">
-                <div class="space-y-1">
-                  <p class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Kepada Klien</p>
-                  <p id="prevClientName" class="text-sm font-bold text-alciv-900">Budi Santoso</p>
-                  <p id="prevClientPhone" class="text-xs text-slate-500">081234567890</p>
-                </div>
-                <div class="text-right space-y-1.5">
-                  <span id="prevClientStatusBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">LUNAS</span>
-                  <p id="prevClientDate" class="text-[11px] text-slate-500 font-medium">27 Des 2026, 21:17</p>
+                <div class="rounded-2xl p-4 bg-gradient-to-r from-alciv-800 to-alciv-600 text-white flex items-center justify-between shadow-sm">
+                  <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-gold-300">Total Pengeluaran Fee</p>
+                    <p id="recapTotalCrewExpense" class="font-display font-extrabold text-2xl text-white mt-1">Rp 0</p>
+                  </div>
                 </div>
               </div>
 
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="bg-alciv-50 text-alciv-800 text-[11px] uppercase tracking-wider">
-                      <th class="py-2.5 px-3 rounded-l-lg font-bold">Layanan / Kegiatan</th>
-                      <th class="py-2.5 px-2 text-center font-bold w-12">Qty</th>
-                      <th class="py-2.5 px-2 text-right font-bold">Harga</th>
-                      <th class="py-2.5 px-3 rounded-r-lg text-right font-bold">Subtotal</th>
-                    </tr>
-                  </thead>
-                  <tbody id="prevClientItems" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
-                </table>
-              </div>
-
-              <div class="bg-alciv-50/70 rounded-2xl p-4 space-y-2 border border-purple-100">
-                <div class="flex justify-between text-xs text-slate-600">
-                  <span>Subtotal</span>
-                  <span id="prevClientSubtotal" class="font-semibold text-slate-800">Rp 0</span>
-                </div>
-                <div id="prevClientDiscountRow" class="flex justify-between text-xs text-slate-600 hidden">
-                  <span>Diskon</span>
-                  <span id="prevClientDiscount" class="font-semibold text-rose-600">- Rp 0</span>
-                </div>
-                <div class="pt-2 border-t border-purple-200 flex justify-between items-center">
-                  <span class="font-display font-bold text-alciv-900 text-sm">TOTAL TAGIHAN</span>
-                  <span id="prevClientTotal" class="font-display font-extrabold text-alciv-800 text-lg bg-gold-300/60 px-2.5 py-0.5 rounded-lg">Rp 0</span>
-                </div>
-                <div id="prevClientDPRow" class="flex justify-between text-xs text-slate-600 pt-1 hidden">
-                  <span>DP / Telah Dibayar</span>
-                  <span id="prevClientDP" class="font-semibold text-emerald-700">Rp 0</span>
-                </div>
-                <div id="prevClientBalanceRow" class="flex justify-between text-xs font-bold pt-1 hidden">
-                  <span class="text-alciv-900">Sisa Pembayaran</span>
-                  <span id="prevClientBalance" class="text-alciv-700">Rp 0</span>
-                </div>
-              </div>
-
-              <div class="pt-3 border-t border-dashed border-purple-200 text-center space-y-1.5">
-                <p id="prevClientNote" class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">Terima kasih telah mempercayakan proyek kreatif Anda bersama Alciv Studio.</p>
-                <p class="text-[10px] font-semibold uppercase tracking-widest text-alciv-600 pt-1">★ Powered by Alciv Studio ★</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tombol Aksi Struk Klien -->
-        <div class="no-print space-y-2.5 max-w-xl mx-auto">
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-            <button type="button" onclick="printClientReceipt()" class="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-alciv-800 hover:bg-alciv-900 text-white text-xs font-semibold shadow-sm transition active:scale-95">
-              Cetak
-            </button>
-            <button type="button" onclick="exportClientPDF()" class="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
-              PDF
-            </button>
-            <button type="button" onclick="exportClientImage('png')" class="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-alciv-600 hover:bg-alciv-700 text-white text-xs font-semibold shadow-sm transition active:scale-95">
-              PNG
-            </button>
-            <button type="button" onclick="exportClientImage('jpeg')" class="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-gold-400 hover:bg-gold-500 text-alciv-900 text-xs font-bold shadow-sm transition active:scale-95">
-              JPEG
-            </button>
-            <button type="button" onclick="shareClientWhatsApp()" class="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition active:scale-95">
-              WA
-            </button>
-          </div>
-          <button type="button" onclick="logClientTransaction('Tersimpan', true)" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-alciv-50 text-alciv-800 border-2 border-purple-200 hover:border-alciv-500 text-xs sm:text-sm font-bold shadow-sm transition active:scale-[0.99]">
-            Simpan ke Rekapan Klien &amp; Sheets
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: INVOICE CREW -->
-    <section id="sectionCrew" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-      <div class="no-print lg:col-span-6 space-y-5">
-        <div class="bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
-          <div class="px-5 sm:px-6 py-4 bg-alciv-50 border-b border-purple-100 flex items-center justify-between">
-            <div>
-              <h2 class="font-display font-bold text-alciv-900 text-lg">Form Invoice Crew</h2>
-              <p class="text-xs text-slate-500">Total Fee terhitung otomatis dari semua kegiatan.</p>
-            </div>
-            <button type="button" onclick="resetCrewForm()" class="text-xs font-semibold text-alciv-700 hover:text-alciv-900 bg-white px-3 py-1.5 rounded-lg border border-purple-200 hover:border-purple-400 transition">
-              Reset Baru
-            </button>
-          </div>
-
-          <div class="p-5 sm:p-6 space-y-5">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Bulan / Periode Gaji</label>
-              <input id="crPeriod" type="text" value="Desember 2026" oninput="renderCrewPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm font-medium transition" />
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Crew</label>
-                <input id="crName" type="text" value="Rizky Pratama" oninput="renderCrewPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">No. WhatsApp / Telepon Crew</label>
-                <input id="crPhone" type="tel" value="081298765432" oninput="renderCrewPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition" />
-              </div>
-            </div>
-
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-bold uppercase tracking-wider text-alciv-700">Daftar Kegiatan &amp; Fee</label>
-                <button type="button" onclick="addCrewItem()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-alciv-600 hover:bg-alciv-700 text-white text-xs font-semibold shadow-sm transition">
-                  + Tambah Kegiatan
-                </button>
-              </div>
-              <div class="hidden sm:grid grid-cols-12 gap-2 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <div class="col-span-1 text-center">No</div>
-                <div class="col-span-6">Nama Kegiatan</div>
-                <div class="col-span-4">Fee (Rp)</div>
-                <div class="col-span-1"></div>
-              </div>
-              <div id="crewItemsContainer" class="space-y-2.5"></div>
-              <div class="mt-3 flex items-center justify-between px-4 py-3 rounded-2xl bg-alciv-900 text-white">
-                <span class="text-xs uppercase tracking-wider font-bold text-gold-300">Total Fee Otomatis</span>
-                <span id="formCrewTotal" class="font-display font-extrabold text-lg text-gold-300">Rp 0</span>
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan / Info Rekening Transfer</label>
-              <textarea id="crNote" rows="2" oninput="renderCrewPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-500 focus:ring-2 focus:ring-alciv-200 outline-none text-sm transition">Terima kasih atas kerja keras dan kontribusi luar biasa di Alciv Studio bulan ini!</textarea>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="lg:col-span-6 space-y-4 lg:sticky lg:top-24">
-        <div class="no-print flex items-center justify-between px-1">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-gold-400"></span>
-            <h3 class="text-sm font-bold text-alciv-900">Pratinjau Invoice Crew (Realtime)</h3>
-          </div>
-          <span class="text-xs text-slate-500">Format PDF / PNG / JPEG / WA</span>
-        </div>
-
-        <div class="print-area-wrapper">
-          <div id="crewInvoiceCapture" class="print-card bg-white rounded-3xl shadow-xl border border-purple-100 overflow-hidden max-w-xl mx-auto">
-            <div class="studio-header-bg px-6 py-5 text-white">
-              <div class="flex items-start justify-between gap-4 relative z-10">
-                <div>
-                  <h4 class="font-display font-extrabold text-xl leading-tight tracking-tight">ALCIV <span class="text-gold-300">STUDIO</span></h4>
-                  <p class="text-[11px] text-purple-100 mt-0.5">Rekap Gaji &amp; Fee Bulanan Crew</p>
-                </div>
-                <div class="text-right">
-                  <span class="inline-block px-2.5 py-1 rounded-lg bg-gold-400 text-alciv-900 font-bold text-[11px]">INVOICE CREW</span>
-                  <p id="prevCrewPeriod" class="text-xs font-semibold text-purple-100 mt-1.5">Desember 2026</p>
-                </div>
-              </div>
-              <div class="mt-4 h-1 w-full rounded-full bg-gold-400"></div>
-            </div>
-
-            <div class="p-6 space-y-5">
-              <div class="bg-alciv-50 rounded-2xl p-4 border border-purple-100 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p class="text-[10px] uppercase tracking-wider font-bold text-alciv-600">Nama Crew</p>
-                  <p id="prevCrewName" class="text-base font-display font-bold text-alciv-900 mt-0.5">Rizky Pratama</p>
-                </div>
-                <div class="text-left sm:text-right">
-                  <p class="text-[10px] uppercase tracking-wider font-bold text-alciv-600">No. Telepon / WA</p>
-                  <p id="prevCrewPhone" class="text-sm font-semibold text-slate-700 mt-0.5">081298765432</p>
-                </div>
-              </div>
-
-              <div class="overflow-x-auto">
+              <div class="overflow-x-auto rounded-2xl border border-purple-100">
                 <table class="w-full text-left border-collapse">
                   <thead>
                     <tr class="bg-alciv-800 text-white text-[11px] uppercase tracking-wider">
-                      <th class="py-2.5 px-3 rounded-l-lg font-bold text-center w-12">No</th>
-                      <th class="py-2.5 px-3 font-bold">Nama Kegiatan</th>
-                      <th class="py-2.5 px-3 rounded-r-lg text-right font-bold">Fee</th>
+                      <th class="py-3 px-3 text-center w-10">No</th>
+                      <th class="py-3 px-3">Tanggal</th>
+                      <th class="py-3 px-3">ID Crew</th>
+                      <th class="py-3 px-3">Nama Crew</th>
+                      <th class="py-3 px-3">Bulan</th>
+                      <th class="py-3 px-3">Daftar / Jumlah Kegiatan</th>
+                      <th class="py-3 px-3 text-right">Total Fee</th>
+                      <th class="py-3 px-3 text-center">Status</th>
+                      <th class="no-print py-3 px-3 text-center w-16">Hapus</th>
                     </tr>
                   </thead>
-                  <tbody id="prevCrewItems" class="divide-y divide-purple-100 text-xs sm:text-sm"></tbody>
+                  <tbody id="crewRecapTableBody" class="divide-y divide-purple-100 text-xs sm:text-sm"></tbody>
                 </table>
               </div>
-
-              <div class="rounded-2xl bg-gradient-to-r from-alciv-800 to-alciv-600 p-4 sm:p-5 text-white flex items-center justify-between shadow-md">
-                <div>
-                  <p class="text-[10px] uppercase tracking-widest text-gold-300 font-bold">Total Keseluruhan</p>
-                  <p class="font-display font-bold text-base sm:text-lg">TOTAL FEE</p>
-                </div>
-                <div class="bg-gold-400 text-alciv-900 px-4 py-2 rounded-xl font-display font-extrabold text-lg sm:text-xl shadow-sm">
-                  <span id="prevCrewTotal">Rp 0</span>
-                </div>
-              </div>
-
-              <div class="pt-3 border-t border-dashed border-purple-200 text-center space-y-1.5">
-                <p id="prevCrewNote" class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">Terima kasih atas kerja keras dan kontribusi luar biasa di Alciv Studio bulan ini!</p>
-                <p class="text-[10px] font-semibold uppercase tracking-widest text-alciv-600 pt-1">★ Alciv Studio — Finance &amp; HR ★</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tombol Aksi Invoice Crew -->
-        <div class="no-print space-y-2.5 max-w-xl mx-auto">
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-            <button type="button" onclick="logCrewTransaction('Tersimpan', false); window.print();" class="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-alciv-800 hover:bg-alciv-900 text-white text-xs font-semibold shadow-sm transition active:scale-95">
-              Cetak
-            </button>
-            <button type="button" onclick="exportCrewPDF()" class="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
-              PDF
-            </button>
-            <button type="button" onclick="exportCrewImage('png')" class="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-alciv-600 hover:bg-alciv-700 text-white text-xs font-semibold shadow-sm transition active:scale-95">
-              PNG
-            </button>
-            <button type="button" onclick="exportCrewImage('jpeg')" class="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-gold-400 hover:bg-gold-500 text-alciv-900 text-xs font-bold shadow-sm transition active:scale-95">
-              JPEG
-            </button>
-            <button type="button" onclick="shareCrewWhatsApp()" class="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition active:scale-95">
-              WA
-            </button>
-          </div>
-          <button type="button" onclick="logCrewTransaction('Tersimpan', true)" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-alciv-50 text-alciv-800 border-2 border-purple-200 hover:border-alciv-500 text-xs sm:text-sm font-bold shadow-sm transition active:scale-[0.99]">
-            Simpan ke Rekapan Crew &amp; Sheets
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: REKAPAN DATA -->
-    <section id="sectionRecap" class="hidden space-y-6">
-      <div class="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100">
-        <div>
-          <h2 class="font-display font-bold text-alciv-900 text-lg sm:text-xl">Rekapan Keuangan &amp; Riwayat</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Tersimpan otomatis di browser &amp; tersinkron ke Google Sheets.</p>
-        </div>
-        <div class="flex p-1 rounded-2xl bg-alciv-50 border border-purple-200 w-full sm:w-auto shrink-0">
-          <button id="subTabBtnCrewRecap" type="button" onclick="switchRecapSubTab('crew')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-alciv-700 text-gold-300 shadow">
-            Rekapan Crew Digaji
-          </button>
-          <button id="subTabBtnClientRecap" type="button" onclick="switchRecapSubTab('client')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-alciv-700 hover:bg-white/60">
-            Rekapan Klien
-          </button>
-        </div>
-      </div>
-
-      <!-- SUB-BAGIAN A: REKAPAN CREW -->
-      <div id="subSectionCrewRecap" class="space-y-5">
-        <div id="crewRecapCapture" class="bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
-          <div class="studio-header-bg px-6 py-5 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div class="relative z-10">
-              <h3 class="font-display font-extrabold text-lg sm:text-xl tracking-tight">ALCIV <span class="text-gold-300">STUDIO</span> — Rekapan Crew Digaji</h3>
-              <p class="text-xs text-purple-100 mt-0.5">Daftar rekap pembayaran fee &amp; gaji bulanan crew</p>
-            </div>
-            <div class="relative z-10 flex items-center gap-2">
-              <label for="crewRecapMonthFilter" class="text-xs font-semibold text-gold-300">Filter Bulan:</label>
-              <select id="crewRecapMonthFilter" onchange="renderCrewRecap()" class="no-print px-3 py-1.5 rounded-xl bg-white text-alciv-900 text-xs font-bold outline-none shadow-sm">
-                <option value="ALL">Semua Bulan</option>
-              </select>
-              <span id="crewRecapFilterLabel" class="text-xs font-semibold bg-white/15 px-2.5 py-1 rounded-lg border border-white/20 hidden">Semua Bulan</span>
             </div>
           </div>
 
-          <div class="p-5 sm:p-6 space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="rounded-2xl p-4 bg-alciv-50 border border-purple-200 flex items-center justify-between">
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-wider text-alciv-600">Total Crew Dibayar</p>
-                  <p id="recapTotalCrewCount" class="font-display font-extrabold text-2xl text-alciv-900 mt-1">0 Crew</p>
-                </div>
-              </div>
-              <div class="rounded-2xl p-4 bg-gradient-to-r from-alciv-800 to-alciv-600 text-white flex items-center justify-between shadow-sm">
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-wider text-gold-300">Total Pengeluaran Fee</p>
-                  <p id="recapTotalCrewExpense" class="font-display font-extrabold text-2xl text-white mt-1">Rp 0</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="overflow-x-auto rounded-2xl border border-purple-100">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="bg-alciv-800 text-white text-[11px] uppercase tracking-wider">
-                    <th class="py-3 px-3 text-center w-10">No</th>
-                    <th class="py-3 px-3">Tanggal</th>
-                    <th class="py-3 px-3">Nama Crew</th>
-                    <th class="py-3 px-3">Bulan</th>
-                    <th class="py-3 px-3">Daftar / Jumlah Kegiatan</th>
-                    <th class="py-3 px-3 text-right">Total Fee</th>
-                    <th class="py-3 px-3 text-center">Status</th>
-                    <th class="no-print py-3 px-3 text-center w-16">Hapus</th>
-                  </tr>
-                </thead>
-                <tbody id="crewRecapTableBody" class="divide-y divide-purple-100 text-xs sm:text-sm"></tbody>
-              </table>
-            </div>
+          <div class="no-print flex flex-wrap items-center justify-end gap-2.5">
+            <button type="button" onclick="exportRecapPDF('crewRecapCapture', 'Rekapan_Crew_AlcivStudio')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">Save PDF</button>
+            <button type="button" onclick="exportRecapPNG('crewRecapCapture', 'Rekapan_Crew_AlcivStudio')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-alciv-600 hover:bg-alciv-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">Export PNG</button>
+            <button type="button" onclick="exportCrewRecapCSV()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gold-400 hover:bg-gold-500 text-alciv-900 text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">Export CSV</button>
+            <button type="button" onclick="resetCrewRecap()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold transition active:scale-95">Reset Rekapan</button>
           </div>
         </div>
 
-        <div class="no-print flex flex-wrap items-center justify-end gap-2.5">
-          <button type="button" onclick="exportRecapPDF('crewRecapCapture', 'Rekapan_Crew_AlcivStudio')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
-            Save PDF
-          </button>
-          <button type="button" onclick="exportRecapPNG('crewRecapCapture', 'Rekapan_Crew_AlcivStudio')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-alciv-600 hover:bg-alciv-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
-            Export PNG
-          </button>
-          <button type="button" onclick="exportCrewRecapCSV()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gold-400 hover:bg-gold-500 text-alciv-900 text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
-            Export CSV
-          </button>
-          <button type="button" onclick="resetCrewRecap()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold transition active:scale-95">
-            Reset Rekapan
-          </button>
-        </div>
-      </div>
-
-      <!-- SUB-BAGIAN B: REKAPAN KLIEN -->
-      <div id="subSectionClientRecap" class="hidden space-y-5">
-        <div id="clientRecapCapture" class="bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
-          <div class="studio-header-bg px-6 py-5 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div class="relative z-10">
-              <h3 class="font-display font-extrabold text-lg sm:text-xl tracking-tight">ALCIV <span class="text-gold-300">STUDIO</span> — Rekapan Klien</h3>
-              <p class="text-xs text-purple-100 mt-0.5">Riwayat transaksi &amp; pemasukan dari struk klien</p>
-            </div>
-            <div class="relative z-10 flex items-center gap-2">
-              <label for="clientRecapMonthFilter" class="text-xs font-semibold text-gold-300">Filter Bulan:</label>
-              <select id="clientRecapMonthFilter" onchange="renderClientRecap()" class="no-print px-3 py-1.5 rounded-xl bg-white text-alciv-900 text-xs font-bold outline-none shadow-sm">
-                <option value="ALL">Semua Bulan</option>
-              </select>
-              <span id="clientRecapFilterLabel" class="text-xs font-semibold bg-white/15 px-2.5 py-1 rounded-lg border border-white/20 hidden">Semua Bulan</span>
-            </div>
-          </div>
-
-          <div class="p-5 sm:p-6 space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="rounded-2xl p-4 bg-alciv-50 border border-purple-200 flex items-center justify-between">
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-wider text-alciv-600">Total Transaksi Klien</p>
-                  <p id="recapTotalClientCount" class="font-display font-extrabold text-2xl text-alciv-900 mt-1">0 Transaksi</p>
-                </div>
+        <!-- SUB-BAGIAN B: REKAPAN KLIEN -->
+        <div id="subSectionClientRecap" class="hidden space-y-5">
+          <div id="clientRecapCapture" class="bg-white rounded-3xl shadow-sm border border-purple-100 overflow-hidden">
+            <div class="studio-header-bg px-6 py-5 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div class="relative z-10">
+                <h3 class="font-display font-extrabold text-lg sm:text-xl tracking-tight">ALCIV <span class="text-gold-300">STUDIO</span> — Rekapan Klien</h3>
+                <p class="text-xs text-purple-100 mt-0.5">Riwayat transaksi &amp; pemasukan dari struk klien</p>
               </div>
-              <div class="rounded-2xl p-4 bg-gradient-to-r from-alciv-800 to-alciv-600 text-white flex items-center justify-between shadow-sm">
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-wider text-gold-300">Total Pemasukan</p>
-                  <p id="recapTotalClientIncome" class="font-display font-extrabold text-2xl text-white mt-1">Rp 0</p>
-                </div>
+              <div class="relative z-10 flex items-center gap-2">
+                <label for="clientRecapMonthFilter" class="text-xs font-semibold text-gold-300">Filter Bulan:</label>
+                <select id="clientRecapMonthFilter" onchange="renderClientRecap()" class="no-print px-3 py-1.5 rounded-xl bg-white text-alciv-900 text-xs font-bold outline-none shadow-sm">
+                  <option value="ALL">Semua Bulan</option>
+                </select>
+                <span id="clientRecapFilterLabel" class="text-xs font-semibold bg-white/15 px-2.5 py-1 rounded-lg border border-white/20 hidden">Semua Bulan</span>
               </div>
             </div>
 
-            <div class="overflow-x-auto rounded-2xl border border-purple-100">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="bg-alciv-800 text-white text-[11px] uppercase tracking-wider">
-                    <th class="py-3 px-3 text-center w-10">No</th>
-                    <th class="py-3 px-3">Tanggal</th>
-                    <th class="py-3 px-3">Nama Klien</th>
-                    <th class="py-3 px-3">Layanan / Keterangan</th>
-                    <th class="py-3 px-3 text-right">Total Bayar</th>
-                    <th class="no-print py-3 px-3 text-center w-16">Hapus</th>
-                  </tr>
-                </thead>
-                <tbody id="clientRecapTableBody" class="divide-y divide-purple-100 text-xs sm:text-sm"></tbody>
-              </table>
+            <div class="p-5 sm:p-6 space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="rounded-2xl p-4 bg-alciv-50 border border-purple-200 flex items-center justify-between">
+                  <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-alciv-600">Total Transaksi Klien</p>
+                    <p id="recapTotalClientCount" class="font-display font-extrabold text-2xl text-alciv-900 mt-1">0 Transaksi</p>
+                  </div>
+                </div>
+                <div class="rounded-2xl p-4 bg-gradient-to-r from-alciv-800 to-alciv-600 text-white flex items-center justify-between shadow-sm">
+                  <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-gold-300">Total Pemasukan</p>
+                    <p id="recapTotalClientIncome" class="font-display font-extrabold text-2xl text-white mt-1">Rp 0</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto rounded-2xl border border-purple-100">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-alciv-800 text-white text-[11px] uppercase tracking-wider">
+                      <th class="py-3 px-3 text-center w-10">No</th>
+                      <th class="py-3 px-3">Tanggal</th>
+                      <th class="py-3 px-3">Nama Klien</th>
+                      <th class="py-3 px-3">Layanan / Keterangan</th>
+                      <th class="py-3 px-3 text-right">Total Bayar</th>
+                      <th class="no-print py-3 px-3 text-center w-16">Hapus</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clientRecapTableBody" class="divide-y divide-purple-100 text-xs sm:text-sm"></tbody>
+                </table>
+              </div>
             </div>
           </div>
+
+          <div class="no-print flex flex-wrap items-center justify-end gap-2.5">
+            <button type="button" onclick="exportRecapPDF('clientRecapCapture', 'Rekapan_Klien_AlcivStudio')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">Save PDF</button>
+            <button type="button" onclick="exportRecapPNG('clientRecapCapture', 'Rekapan_Klien_AlcivStudio')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-alciv-600 hover:bg-alciv-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">Export PNG</button>
+            <button type="button" onclick="exportClientRecapCSV()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gold-400 hover:bg-gold-500 text-alciv-900 text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">Export CSV</button>
+            <button type="button" onclick="resetClientRecap()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold transition active:scale-95">Reset Rekapan</button>
+          </div>
         </div>
+      </section>
 
-        <div class="no-print flex flex-wrap items-center justify-end gap-2.5">
-          <button type="button" onclick="exportRecapPDF('clientRecapCapture', 'Rekapan_Klien_AlcivStudio')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
-            Save PDF
-          </button>
-          <button type="button" onclick="exportRecapPNG('clientRecapCapture', 'Rekapan_Klien_AlcivStudio')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-alciv-600 hover:bg-alciv-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
-            Export PNG
-          </button>
-          <button type="button" onclick="exportClientRecapCSV()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gold-400 hover:bg-gold-500 text-alciv-900 text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
-            Export CSV
-          </button>
-          <button type="button" onclick="resetClientRecap()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold transition active:scale-95">
-            Reset Rekapan
-          </button>
-        </div>
-      </div>
-    </section>
+    </main>
 
-  </main>
-
-  <footer class="no-print py-5 text-center text-xs text-slate-400">
-    &copy; <span id="footerYear">2026</span> <strong class="text-alciv-700">Alciv Studio</strong> — Sistem Manajemen Keuangan &amp; Cetak Struk
-  </footer>
+    <footer class="no-print py-5 text-center text-xs text-slate-400">
+      &copy; <span id="footerYear">2026</span> <strong class="text-alciv-700">ALCIV FINANCE</strong> — Area Rahasia Khusus Admin
+    </footer>
+  </div>
 
   <script>
+    // ========================================================
+    // KONFIGURASI ADMIN & DAFTAR ID CREW (SINKRON DENGAN HUB)
+    // ========================================================
+    const ADMIN_SESSION_KEY = 'alciv_finance_admin_session_v1';
+    const HUB_USERS_KEY = 'alciv_hub_users_v2';
+
+    const DEFAULT_CREW_LIST = [
+      { id: 'ADMIN', name: 'Owner / Admin Alciv', role: 'admin', label: 'Owner & Finance' },
+      { id: 'ALC-001', name: 'Dieto Pratama', role: 'crew', label: 'Crew Alciv' },
+      { id: 'ALC-002', name: 'Nurmaidina', role: 'crew', label: 'Crew Alciv' },
+      { id: 'ALC-003', name: 'Erninda Maichel', role: 'crew', label: 'Crew Alciv' },
+      { id: 'ALC-004', name: 'Raka Andi Wijaya', role: 'crew', label: 'Crew Alciv' },
+      { id: 'ALC-005', name: 'Pramudya Harun Ayyubi', role: 'crew', label: 'Crew Alciv' },
+      { id: 'ALC-006', name: 'M Darvesh Haikal', role: 'crew', label: 'Crew Alciv' },
+      { id: 'ALC-007', name: 'Randiadi', role: 'crew', label: 'Crew Alciv' },
+      { id: 'ALC-008', name: 'Ari Rizky Pratama', role: 'crew', label: 'Crew Alciv' },
+      { id: 'ALC-009', name: 'M. Fachri Kurniawan', role: 'crew', label: 'Crew Alciv' },
+      { id: 'ALC-010', name: 'Stephen Po', role: 'crew', label: 'Crew Alciv' },
+      { id: 'ALC-011', name: 'Fikri Alfadlih', role: 'crew', label: 'Crew Alciv' }
+    ];
+
+    function getRegisteredUsers() {
+      try {
+        const raw = localStorage.getItem(HUB_USERS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_CREW_LIST;
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const inputId = document.getElementById('loginIdInput').value.trim().toUpperCase();
+      const errEl = document.getElementById('loginError');
+      const users = getRegisteredUsers();
+      const found = users.find(u => String(u.id || '').toUpperCase() === inputId);
+
+      if (!found || found.role !== 'admin') {
+        errEl.textContent = 'Akses ditolak. Halaman ini bersifat rahasia dan hanya untuk ADMIN.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(found));
+      enterFinanceApp();
+      showToast(`Akses diterima. Selamat datang, ${found.name}!`);
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginIdInput').value = '';
+      showToast('Anda telah keluar dari Panel Finance.');
+    }
+
+    function enterFinanceApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      populateCrewIdDropdown();
+      renderCrewPreview();
+    }
+
+    function populateCrewIdDropdown() {
+      const sel = document.getElementById('crCrewIdSelect');
+      if (!sel) return;
+      const current = sel.value;
+      const crews = getRegisteredUsers().filter(u => u.role === 'crew');
+      sel.innerHTML = crews.map(c =>
+        `<option value="${escapeHtml(c.id)}">${escapeHtml(c.id)} — ${escapeHtml(c.name)}</option>`
+      ).join('') + `<option value="CUSTOM">+ Manual / Crew Baru</option>`;
+
+      if (current && [...sel.options].some(o => o.value === current)) {
+        sel.value = current;
+      } else if (crews.length) {
+        sel.value = crews[0].id;
+        document.getElementById('crName').value = crews[0].name;
+      }
+    }
+
+    function handleCrewIdSelect() {
+      const sel = document.getElementById('crCrewIdSelect').value;
+      if (sel !== 'CUSTOM') {
+        const found = getRegisteredUsers().find(u => u.id === sel);
+        if (found) document.getElementById('crName').value = found.name;
+      } else {
+        document.getElementById('crName').value = '';
+      }
+      renderCrewPreview();
+    }
+
+    // ========================================================
+    // DATA & HELPER
+    // ========================================================
     let clientItems = [
       { name: 'Foto & Video Dokumentasi Event', qty: 1, price: 1500000 },
       { name: 'Editing Cinematic Highlight', qty: 1, price: 500000 }
@@ -883,6 +1010,8 @@
     function updateCrewItem(i, f, v) { crewItems[i][f] = f === 'fee' ? (Number(v) || 0) : v; renderCrewPreview(); }
 
     function renderCrewPreview() {
+      const crewId = document.getElementById('crCrewIdSelect').value || 'CUSTOM';
+      document.getElementById('prevCrewIdBadge').textContent = crewId === 'CUSTOM' ? 'MANUAL' : crewId;
       document.getElementById('prevCrewPeriod').textContent = document.getElementById('crPeriod').value || '-';
       document.getElementById('prevCrewName').textContent = document.getElementById('crName').value || '-';
       document.getElementById('prevCrewPhone').textContent = document.getElementById('crPhone').value || '-';
@@ -901,7 +1030,6 @@
     }
 
     function resetCrewForm() {
-      document.getElementById('crName').value = '';
       document.getElementById('crPhone').value = '';
       crewItems = [{ name: '', fee: 0 }];
       renderCrewItemInputs();
@@ -910,9 +1038,10 @@
     }
 
     function getCrewFilename() {
+      const crewId = (document.getElementById('crCrewIdSelect').value || 'crew').replace(/[^a-zA-Z0-9-_]/g, '_');
       const name = (document.getElementById('crName').value || 'crew').replace(/[^a-zA-Z0-9-_]/g, '_');
       const period = (document.getElementById('crPeriod').value || 'periode').replace(/[^a-zA-Z0-9-_]/g, '_');
-      return `InvoiceCrew_${name}_${period}`;
+      return `InvoiceCrew_${crewId}_${name}_${period}`;
     }
 
     // EXPORT PNG / JPEG / PDF
@@ -1002,9 +1131,10 @@
 
     function shareCrewWhatsApp() {
       logCrewTransaction('Sudah Dibagikan', false);
+      const crewId = document.getElementById('crCrewIdSelect').value;
       const nama = (document.getElementById('crName').value || '').trim() || 'Crew';
       const bulan = new Intl.DateTimeFormat('id-ID', { month: 'long' }).format(new Date());
-      const msg = `Hi, ${nama}\nCek Notifikasi kamu sekarang!\n\nFee bulan ${bulan} sudah ditransfer ke No. Rekening kamu, terima kasih atas kinerja bulan ini. Sampai jumpa pada project berikutnya.\n\n*ALCIV*`;
+      const msg = `Hi, ${nama} (${crewId !== 'CUSTOM' ? crewId : 'Crew'})\nCek Notifikasi kamu sekarang!\n\nFee bulan ${bulan} sudah ditransfer ke No. Rekening kamu, terima kasih atas kinerja bulan ini. Sampai jumpa pada project berikutnya.\n\n*ALCIV*`;
       shareWithWhatsApp('crewInvoiceCapture', getCrewFilename(), document.getElementById('crPhone').value, msg);
     }
 
@@ -1025,17 +1155,18 @@
     }
 
     function logCrewTransaction(statusLabel, notify) {
+      const crewId = document.getElementById('crCrewIdSelect').value === 'CUSTOM' ? 'MANUAL' : document.getElementById('crCrewIdSelect').value;
       const name = (document.getElementById('crName').value || '').trim() || 'Crew Tanpa Nama';
       const period = (document.getElementById('crPeriod').value || '').trim() || new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(new Date());
       const valid = crewItems.map(it => ({ name: (it.name || '').trim() || 'Kegiatan', fee: Number(it.fee) || 0 })).filter(it => it.fee > 0 || it.name !== 'Kegiatan');
       const record = {
-        id: Date.now(), timestamp: getCurrentTimestamp(), period, name,
+        id: Date.now(), timestamp: getCurrentTimestamp(), crewId, period, name,
         activityCount: valid.length, activitiesList: valid.map(it => it.name).join(', ') || '-',
         totalFee: valid.reduce((s, it) => s + it.fee, 0), status: statusLabel || 'Tersimpan'
       };
       const data = loadCrewRecap(); data.unshift(record); saveCrewRecap(data);
       populateRecapMonthFilters(); renderCrewRecap();
-      if (notify) showToast(`Rekapan crew "${name}" tersimpan!`);
+      if (notify) showToast(`Rekapan crew "${name}" (${crewId}) tersimpan!`);
     }
 
     function logClientTransaction(statusLabel, notify) {
@@ -1072,11 +1203,12 @@
       const filtered = sel === 'ALL' ? loadCrewRecap() : loadCrewRecap().filter(i => i.period === sel);
       document.getElementById('recapTotalCrewCount').textContent = `${filtered.length} Crew`;
       document.getElementById('recapTotalCrewExpense').textContent = formatRupiah(filtered.reduce((s, i) => s + (Number(i.totalFee) || 0), 0));
-      if (!filtered.length) return tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-sm">Belum ada rekapan crew.</td></tr>`;
+      if (!filtered.length) return tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400 text-sm">Belum ada rekapan crew.</td></tr>`;
       tbody.innerHTML = filtered.map((item, idx) => `
         <tr class="${idx % 2 === 1 ? 'bg-alciv-50/40' : 'bg-white'}">
           <td class="py-3 px-3 text-center font-bold text-alciv-700">${idx + 1}</td>
           <td class="py-3 px-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(item.timestamp)}</td>
+          <td class="py-3 px-3 font-mono font-bold text-alciv-800 whitespace-nowrap">${escapeHtml(item.crewId || '-')}</td>
           <td class="py-3 px-3 font-bold text-alciv-900">${escapeHtml(item.name)}</td>
           <td class="py-3 px-3 text-slate-700 whitespace-nowrap">${escapeHtml(item.period)}</td>
           <td class="py-3 px-3 text-xs text-slate-700"><span class="px-1.5 py-0.5 rounded bg-alciv-100 text-alciv-800 text-[10px] font-bold mr-1">${item.activityCount}x</span>${escapeHtml(item.activitiesList)}</td>
@@ -1139,7 +1271,7 @@
       const sel = document.getElementById('crewRecapMonthFilter').value || 'ALL';
       const data = sel === 'ALL' ? loadCrewRecap() : loadCrewRecap().filter(i => i.period === sel);
       if (!data.length) return showToast('Data kosong.');
-      downloadCSV(`Rekapan_Crew_${sel}.csv`, ['No','Tanggal','Nama Crew','Bulan','Jumlah Kegiatan','Daftar Kegiatan','Total Fee','Status'], data.map((i, x) => [x+1, i.timestamp, i.name, i.period, i.activityCount, i.activitiesList, i.totalFee, i.status]));
+      downloadCSV(`Rekapan_Crew_${sel}.csv`, ['No','Tanggal','ID Crew','Nama Crew','Bulan','Jumlah Kegiatan','Daftar Kegiatan','Total Fee','Status'], data.map((i, x) => [x+1, i.timestamp, i.crewId || '-', i.name, i.period, i.activityCount, i.activitiesList, i.totalFee, i.status]));
     }
 
     function exportClientRecapCSV() {
@@ -1150,25 +1282,40 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      const year = new Date().getFullYear();
+      document.getElementById('loginYear').textContent = year;
+      document.getElementById('footerYear').textContent = year;
       document.getElementById('cInvoiceNo').value = generateInvoiceNumber();
       document.getElementById('cDateTime').value = getNowLocalDateTime();
-      document.getElementById('footerYear').textContent = new Date().getFullYear();
       renderClientItemInputs(); renderClientPreview();
-      renderCrewItemInputs(); renderCrewPreview();
+      renderCrewItemInputs();
       updateRecapBadge(); populateRecapMonthFilters(); renderCrewRecap(); renderClientRecap();
+
+      // Cek sesi login admin
+      try {
+        const saved = JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY));
+        if (saved && saved.role === 'admin') {
+          enterFinanceApp();
+        }
+      } catch (e) {}
     });
   </script>
 
-  <!-- INTEGRASI CLOUD GOOGLE SHEETS (AUTO-SYNC) -->
+  <!-- INTEGRASI CLOUD GOOGLE SHEETS (SAMA DENGAN ALCIV HUB) -->
   <script>
-    const FINANCE_CLOUD_URL = 'PASTE_URL_WEB_APP_EXEC_DISINI';
+    const FINANCE_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbxmt3nETeW6qB6hqWxnUcc2rYWGYtIDReTh-wbIcThx6AV_8mD-4Fq97vy1sZeVYuY47w/exec';
 
-    async function syncFinanceFromCloud() {
-      if (!FINANCE_CLOUD_URL || FINANCE_CLOUD_URL.includes('PASTE_URL')) return;
+    async function syncFinanceFromCloud(manual = false) {
       try {
-        const res = await fetch(`${FINANCE_CLOUD_URL}?action=getAll`);
+        const res = await fetch(`${FINANCE_CLOUD_URL}?action=getAll&t=${Date.now()}`);
         if (!res.ok) return;
         const data = await res.json();
+
+        // Sinkronisasi daftar ID Crew dari Cloud (sama dengan ALCIV HUB)
+        if (Array.isArray(data.users) && data.users.length) {
+          localStorage.setItem(HUB_USERS_KEY, JSON.stringify(data.users));
+          populateCrewIdDropdown();
+        }
         if (Array.isArray(data.clientRecap)) {
           localStorage.setItem('alciv_studio_client_recap_v1', JSON.stringify(data.clientRecap.map(r => ({
             ...r, totalPay: Number(r.totalPay) || 0
@@ -1183,20 +1330,20 @@
         populateRecapMonthFilters();
         renderCrewRecap();
         renderClientRecap();
-        showToast('Rekapan tersinkron dengan Google Sheets!');
+        if (manual) showToast('Rekapan & ID Crew tersinkron dengan Google Sheets!');
       } catch (err) {
         console.warn('Gagal tarik data cloud:', err);
+        if (manual) showToast('Gagal terhubung ke Google Sheets.');
       }
     }
 
     async function pushFinanceToCloud(sheetName, rows) {
-      if (!FINANCE_CLOUD_URL || FINANCE_CLOUD_URL.includes('PASTE_URL')) return;
       try {
         await fetch(FINANCE_CLOUD_URL, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sheet: sheetName, rows })
+          body: JSON.stringify({ sheet: sheetName, mode: 'replace', rows })
         });
       } catch (err) {
         console.warn(`Gagal kirim ${sheetName}:`, err);
@@ -1207,7 +1354,7 @@
     window.saveCrewRecap = function(data) {
       _origSaveCrew(data);
       pushFinanceToCloud('Rekap_Crew', data.map(r => [
-        r.id, r.timestamp, r.period, r.name, r.activityCount, r.activitiesList, Number(r.totalFee) || 0, r.status
+        r.id, r.timestamp, r.crewId || '-', r.period, r.name, r.activityCount, r.activitiesList, Number(r.totalFee) || 0, r.status
       ]));
     };
 
@@ -1220,7 +1367,7 @@
     };
 
     window.addEventListener('DOMContentLoaded', () => {
-      setTimeout(syncFinanceFromCloud, 400);
+      setTimeout(() => syncFinanceFromCloud(false), 400);
     });
   </script>
 </body>

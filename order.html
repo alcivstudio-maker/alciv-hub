@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Project — ALCIV Studio</title>
+
+  <!-- Favicon huruf A (Ungu & Emas ALCIV) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234c1d95'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='38' fill='%23facc15'%3EA%3C/text%3E%3C/svg%3E" />
+
+  <!-- Meta Share WhatsApp / Sosmed -->
+  <meta property="og:title" content="Form Order Project — ALCIV Studio" />
+  <meta property="og:description" content="Tentukan kebutuhan project dan range budget Anda bersama ALCIV Studio." />
+  <meta property="og:type" content="website" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            alciv: {
+              50: '#f5f0ff',
+              100: '#ebe0ff',
+              200: '#d7c2ff',
+              500: '#7c3aed',
+              600: '#6d28d9',
+              700: '#5b21b6',
+              800: '#4c1d95',
+              900: '#3b0764',
+            },
+            gold: {
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f6f4fb;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    .alciv-gradient {
+      background: linear-gradient(135deg, #3b0764 0%, #5b21b6 50%, #7c3aed 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .alciv-gradient::before {
+      content: '';
+      position: absolute;
+      right: -50px;
+      top: -50px;
+      width: 200px;
+      height: 200px;
+      border-radius: 9999px;
+      background: rgba(250, 204, 21, 0.16);
+      pointer-events: none;
+    }
+    .service-card input:checked + div {
+      border-color: #6d28d9;
+      background-color: #f5f0ff;
+      box-shadow: 0 4px 14px -4px rgba(109, 40, 217, 0.25);
+    }
+    .service-card input:checked + div .check-dot {
+      background-color: #6d28d9;
+      border-color: #6d28d9;
+    }
+    .service-card input:checked + div .check-dot::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: #facc15;
+    }
+    .budget-chip input:checked + span {
+      background-color: #4c1d95;
+      color: #fde047;
+      border-color: #4c1d95;
+      box-shadow: 0 4px 12px -2px rgba(76, 29, 149, 0.3);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="alciv-gradient text-white shadow-lg">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10 text-center relative z-10">
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-widest bg-gold-400 text-alciv-900 mb-3 shadow-sm">
+        Project Inquiry
+      </span>
+      <h1 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight">
+        ALCIV <span class="text-gold-300">STUDIO</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-purple-100 mt-2 max-w-lg mx-auto leading-relaxed">
+        Ceritakan project yang ingin Anda buat dan tentukan range budgetnya. Tim kami akan segera menghubungi Anda dengan penawaran terbaik.
+      </p>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 -mt-5 pb-12 relative z-20">
+
+    <!-- FORM ORDER -->
+    <form id="orderForm" onsubmit="submitOrder(event)" class="bg-white rounded-3xl shadow-xl border border-purple-100 overflow-hidden">
+      <div class="p-5 sm:p-8 space-y-8">
+
+        <!-- BAGIAN 1: DATA KLIEN -->
+        <section class="space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-purple-100 pb-2.5">
+            <span class="w-7 h-7 rounded-xl bg-alciv-800 text-gold-300 font-display font-extrabold text-xs flex items-center justify-center">1</span>
+            <h2 class="font-display font-bold text-alciv-900 text-base sm:text-lg">Informasi Klien</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="clName" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap *</label>
+              <input id="clName" type="text" required placeholder="Contoh: Budi Santoso" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 focus:ring-2 focus:ring-alciv-100 outline-none text-sm transition" />
+            </div>
+            <div>
+              <label for="clBrand" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Brand / Instansi</label>
+              <input id="clBrand" type="text" placeholder="Contoh: Kopi Senja / SMAN 1" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 focus:ring-2 focus:ring-alciv-100 outline-none text-sm transition" />
+            </div>
+            <div>
+              <label for="clPhone" class="block text-xs font-semibold text-slate-700 mb-1.5">No. WhatsApp *</label>
+              <input id="clPhone" type="tel" required placeholder="Contoh: 0812-xxxx-xxxx" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 focus:ring-2 focus:ring-alciv-100 outline-none text-sm transition" />
+            </div>
+            <div>
+              <label for="clLocation" class="block text-xs font-semibold text-slate-700 mb-1.5">Lokasi Project / Event</label>
+              <input id="clLocation" type="text" placeholder="Contoh: Pekanbaru / Dalam Kota" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 focus:ring-2 focus:ring-alciv-100 outline-none text-sm transition" />
+            </div>
+          </div>
+        </section>
+
+        <!-- BAGIAN 2: PILIH PROJECT / LAYANAN -->
+        <section class="space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-purple-100 pb-2.5">
+            <span class="w-7 h-7 rounded-xl bg-alciv-800 text-gold-300 font-display font-extrabold text-xs flex items-center justify-center">2</span>
+            <div>
+              <h2 class="font-display font-bold text-alciv-900 text-base sm:text-lg leading-tight">Project yang Ingin Diorder</h2>
+              <p class="text-[11px] text-slate-500">Bisa pilih lebih dari satu layanan.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="servicesGrid">
+            <label class="service-card cursor-pointer">
+              <input type="checkbox" name="service" value="Foto & Video Produk / Komersial" class="sr-only" />
+              <div class="p-4 rounded-2xl border-2 border-slate-100 hover:border-alciv-200 transition flex items-start justify-between gap-3 h-full">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-alciv-600">ALCIV STUDIO</span>
+                  <p class="font-bold text-sm text-alciv-900 mt-0.5">Foto &amp; Video Produk</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Konten sosmed, katalog, reels, dokumenter brand.</p>
+                </div>
+                <span class="check-dot w-5 h-5 rounded-full border-2 border-slate-300 shrink-0 flex items-center justify-center mt-0.5"></span>
+              </div>
+            </label>
+
+            <label class="service-card cursor-pointer">
+              <input type="checkbox" name="service" value="Company Profile (Foto & Video)" class="sr-only" />
+              <div class="p-4 rounded-2xl border-2 border-slate-100 hover:border-alciv-200 transition flex items-start justify-between gap-3 h-full">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-alciv-600">ALCIV STUDIO</span>
+                  <p class="font-bold text-sm text-alciv-900 mt-0.5">Company Profile</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Video profil perusahaan, instansi, UMKM, atau brand.</p>
+                </div>
+                <span class="check-dot w-5 h-5 rounded-full border-2 border-slate-300 shrink-0 flex items-center justify-center mt-0.5"></span>
+              </div>
+            </label>
+
+            <label class="service-card cursor-pointer">
+              <input type="checkbox" name="service" value="Dokumentasi Event / Corporate" class="sr-only" />
+              <div class="p-4 rounded-2xl border-2 border-slate-100 hover:border-alciv-200 transition flex items-start justify-between gap-3 h-full">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-alciv-600">ALCIV STUDIO</span>
+                  <p class="font-bold text-sm text-alciv-900 mt-0.5">Dokumentasi Event</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Aftermovie, foto liputan seminar, launching, gathering.</p>
+                </div>
+                <span class="check-dot w-5 h-5 rounded-full border-2 border-slate-300 shrink-0 flex items-center justify-center mt-0.5"></span>
+              </div>
+            </label>
+
+            <label class="service-card cursor-pointer">
+              <input type="checkbox" name="service" value="Liputan Olahraga (Foto/Video)" class="sr-only" />
+              <div class="p-4 rounded-2xl border-2 border-slate-100 hover:border-alciv-200 transition flex items-start justify-between gap-3 h-full">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-alciv-600">ALCIV SPORT</span>
+                  <p class="font-bold text-sm text-alciv-900 mt-0.5">Liputan Olahraga</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Dokumentasi pertandingan, fun run, futsal, sepak bola.</p>
+                </div>
+                <span class="check-dot w-5 h-5 rounded-full border-2 border-slate-300 shrink-0 flex items-center justify-center mt-0.5"></span>
+              </div>
+            </label>
+
+            <label class="service-card cursor-pointer">
+              <input type="checkbox" name="service" value="Live Streaming Multi-Kamera" class="sr-only" />
+              <div class="p-4 rounded-2xl border-2 border-slate-100 hover:border-alciv-200 transition flex items-start justify-between gap-3 h-full">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-alciv-600">ALCIV SPORT</span>
+                  <p class="font-bold text-sm text-alciv-900 mt-0.5">Live Streaming</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Multi-kamera, scoreboard, instant replay ke YouTube/dll.</p>
+                </div>
+                <span class="check-dot w-5 h-5 rounded-full border-2 border-slate-300 shrink-0 flex items-center justify-center mt-0.5"></span>
+              </div>
+            </label>
+
+            <label class="service-card cursor-pointer">
+              <input type="checkbox" name="service" value="Event & Turnamen Futsal" class="sr-only" />
+              <div class="p-4 rounded-2xl border-2 border-slate-100 hover:border-alciv-200 transition flex items-start justify-between gap-3 h-full">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-alciv-600">FUTSAL CHAMPIONSHIP</span>
+                  <p class="font-bold text-sm text-alciv-900 mt-0.5">Event / Turnamen Futsal</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Penyelenggaraan atau media partner turnamen futsal.</p>
+                </div>
+                <span class="check-dot w-5 h-5 rounded-full border-2 border-slate-300 shrink-0 flex items-center justify-center mt-0.5"></span>
+              </div>
+            </label>
+
+            <label class="service-card cursor-pointer">
+              <input type="checkbox" name="service" value="Yearbook / Dokumentasi Sekolah" class="sr-only" />
+              <div class="p-4 rounded-2xl border-2 border-slate-100 hover:border-alciv-200 transition flex items-start justify-between gap-3 h-full">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-alciv-600">SKENA SEKOLAHAN</span>
+                  <p class="font-bold text-sm text-alciv-900 mt-0.5">Yearbook &amp; Sekolah</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Buku tahunan sekolah, foto angkatan, video perpisahan.</p>
+                </div>
+                <span class="check-dot w-5 h-5 rounded-full border-2 border-slate-300 shrink-0 flex items-center justify-center mt-0.5"></span>
+              </div>
+            </label>
+
+            <label class="service-card cursor-pointer">
+              <input type="checkbox" id="otherServiceCheckbox" name="service" value="Project Lainnya" class="sr-only" />
+              <div class="p-4 rounded-2xl border-2 border-slate-100 hover:border-alciv-200 transition flex items-start justify-between gap-3 h-full">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-alciv-600">CUSTOM PROJECT</span>
+                  <p class="font-bold text-sm text-alciv-900 mt-0.5">Project Lainnya</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Tulis sendiri jenis project atau kebutuhan khusus Anda.</p>
+                </div>
+                <span class="check-dot w-5 h-5 rounded-full border-2 border-slate-300 shrink-0 flex items-center justify-center mt-0.5"></span>
+              </div>
+            </label>
+          </div>
+
+          <div id="customServiceWrap" class="hidden">
+            <label for="customServiceInput" class="block text-xs font-semibold text-alciv-800 mb-1.5">Tulis Jenis Project Lainnya *</label>
+            <input id="customServiceInput" type="text" placeholder="Contoh: Video iklan TV, podcast, foto katalog fashion, dll." class="w-full px-4 py-2.5 rounded-xl border-2 border-gold-400 bg-gold-300/10 focus:border-alciv-600 outline-none text-sm font-semibold" />
+          </div>
+
+          <p id="serviceError" class="hidden text-xs font-semibold text-rose-600">Silakan pilih minimal 1 layanan project.</p>
+        </section>
+
+        <!-- BAGIAN 3: RANGE BUDGET -->
+        <section class="space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-purple-100 pb-2.5">
+            <span class="w-7 h-7 rounded-xl bg-alciv-800 text-gold-300 font-display font-extrabold text-xs flex items-center justify-center">3</span>
+            <div>
+              <h2 class="font-display font-bold text-alciv-900 text-base sm:text-lg leading-tight">Estimasi Range Budget</h2>
+              <p class="text-[11px] text-slate-500">Pilih range yang paling mendekati agar kami bisa menyesuaikan konsep &amp; kru.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5" id="budgetOptions">
+            <label class="budget-chip cursor-pointer">
+              <input type="radio" name="budget" value="< Rp 2.000.000" class="sr-only" required />
+              <span class="inline-block px-4 py-2.5 rounded-xl border-2 border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:border-alciv-400 transition">&lt; Rp 2 Juta</span>
+            </label>
+            <label class="budget-chip cursor-pointer">
+              <input type="radio" name="budget" value="Rp 2.000.000 – Rp 5.000.000" class="sr-only" />
+              <span class="inline-block px-4 py-2.5 rounded-xl border-2 border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:border-alciv-400 transition">Rp 2 – 5 Juta</span>
+            </label>
+            <label class="budget-chip cursor-pointer">
+              <input type="radio" name="budget" value="Rp 5.000.000 – Rp 10.000.000" class="sr-only" />
+              <span class="inline-block px-4 py-2.5 rounded-xl border-2 border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:border-alciv-400 transition">Rp 5 – 10 Juta</span>
+            </label>
+            <label class="budget-chip cursor-pointer">
+              <input type="radio" name="budget" value="Rp 10.000.000 – Rp 25.000.000" class="sr-only" />
+              <span class="inline-block px-4 py-2.5 rounded-xl border-2 border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:border-alciv-400 transition">Rp 10 – 25 Juta</span>
+            </label>
+            <label class="budget-chip cursor-pointer">
+              <input type="radio" name="budget" value="> Rp 25.000.000" class="sr-only" />
+              <span class="inline-block px-4 py-2.5 rounded-xl border-2 border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:border-alciv-400 transition">&gt; Rp 25 Juta</span>
+            </label>
+            <label class="budget-chip cursor-pointer">
+              <input type="radio" name="budget" value="Custom" class="sr-only" />
+              <span class="inline-block px-4 py-2.5 rounded-xl border-2 border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:border-alciv-400 transition">Custom / Diskusi</span>
+            </label>
+          </div>
+
+          <div id="customBudgetWrap" class="hidden">
+            <label for="customBudgetInput" class="block text-xs font-semibold text-alciv-800 mb-1.5">Tulis Estimasi Budget Anda (Opsional)</label>
+            <input id="customBudgetInput" type="text" placeholder="Contoh: Rp 7.500.000 atau menyesuaikan paket" class="w-full px-4 py-2.5 rounded-xl border-2 border-gold-400 bg-gold-300/10 focus:border-alciv-600 outline-none text-sm font-semibold" />
+          </div>
+        </section>
+
+        <!-- BAGIAN 4: JADWAL & BRIEF -->
+        <section class="space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-purple-100 pb-2.5">
+            <span class="w-7 h-7 rounded-xl bg-alciv-800 text-gold-300 font-display font-extrabold text-xs flex items-center justify-center">4</span>
+            <h2 class="font-display font-bold text-alciv-900 text-base sm:text-lg">Jadwal &amp; Detail Brief</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="clDate" class="block text-xs font-semibold text-slate-700 mb-1.5">Rencana Tanggal Pelaksanaan *</label>
+              <input id="clDate" type="date" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm" />
+            </div>
+            <div>
+              <label for="clDuration" class="block text-xs font-semibold text-slate-700 mb-1.5">Estimasi Durasi</label>
+              <select id="clDuration" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-sm bg-white">
+                <option value="Half Day (≤ 4 Jam)">Half Day (≤ 4 Jam)</option>
+                <option value="Full Day (8 Jam)">Full Day (8 Jam)</option>
+                <option value="Multi-Day (2+ Hari)">Multi-Day (2+ Hari)</option>
+                <option value="Kontrak Bulanan / Rutin">Kontrak Bulanan / Rutin</option>
+                <option value="Belum Pasti">Belum Pasti</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="clBrief" class="block text-xs font-semibold text-slate-700 mb-1.5">Ceritakan Kebutuhan / Referensi Project</label>
+            <textarea id="clBrief" rows="4" placeholder="Contoh: Butuh liputan final turnamen futsal 2 hari, live streaming 2 kamera dengan scoreboard, dan video aftermovie 1 menit..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-alciv-600 focus:ring-2 focus:ring-alciv-100 outline-none text-sm resize-y"></textarea>
+          </div>
+        </section>
+
+        <!-- TOMBOL KIRIM -->
+        <div class="pt-2">
+          <button
+            id="submitBtn"
+            type="submit"
+            class="w-full py-4 rounded-2xl bg-alciv-700 hover:bg-alciv-800 text-gold-300 font-display font-extrabold text-sm sm:text-base shadow-lg shadow-alciv-700/25 transition active:scale-[0.98]"
+          >
+            Kirim Order Project →
+          </button>
+          <p class="text-[11px] text-slate-400 text-center mt-3">
+            Data Anda aman dan langsung diteruskan ke tim manajemen ALCIV Studio.
+          </p>
+        </div>
+
+      </div>
+    </form>
+
+    <!-- LAYAR SUKSES (TAMPIL SETELAH SUBMIT) -->
+    <div id="successCard" class="hidden bg-white rounded-3xl shadow-xl border border-purple-100 p-6 sm:p-8 text-center animate-pop-in space-y-5">
+      <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <div>
+        <h2 class="font-display font-extrabold text-2xl text-alciv-900">Terima Kasih!</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Order project Anda telah tercatat. Klik tombol di bawah untuk langsung konfirmasi &amp; diskusi via WhatsApp dengan tim ALCIV.
+        </p>
+      </div>
+
+      <div id="summaryBox" class="text-left bg-alciv-50 rounded-2xl border border-purple-100 p-4 text-xs sm:text-sm space-y-1.5 text-slate-700">
+        <!-- Ringkasan diisi JS -->
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <a
+          id="waButton"
+          href="#"
+          target="_blank"
+          rel="noopener"
+          class="flex-1 py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-sm shadow-md transition flex items-center justify-center gap-2"
+        >
+          <span>Kirim Brief ke WhatsApp</span>
+        </a>
+        <button
+          type="button"
+          onclick="resetFormView()"
+          class="py-3.5 px-5 rounded-2xl bg-alciv-100 hover:bg-alciv-200 text-alciv-900 font-bold text-sm transition"
+        >
+          Buat Order Baru
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="py-5 text-center text-xs text-slate-400">
+    &copy; 2026 <strong class="text-alciv-700">ALCIV Studio</strong> — Pekanbaru, Riau.
+  </footer>
+
+  <script>
+    // ========================================================
+    // KONFIGURASI
+    // ========================================================
+    const ALCIV_WA_NUMBER = '6282311958758';
+    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxmt3nETeW6qB6hqWxnUcc2rYWGYtIDReTh-wbIcThx6AV_8mD-4Fq97vy1sZeVYuY47w/exec';
+
+    // Toggle input Project Lainnya (custom)
+    const otherServiceCheckbox = document.getElementById('otherServiceCheckbox');
+    const customServiceWrap = document.getElementById('customServiceWrap');
+    const customServiceInput = document.getElementById('customServiceInput');
+
+    otherServiceCheckbox.addEventListener('change', () => {
+      if (otherServiceCheckbox.checked) {
+        customServiceWrap.classList.remove('hidden');
+        customServiceInput.required = true;
+        customServiceInput.focus();
+      } else {
+        customServiceWrap.classList.add('hidden');
+        customServiceInput.required = false;
+        customServiceInput.value = '';
+      }
+    });
+
+    // Toggle input custom budget
+    document.querySelectorAll('input[name="budget"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const wrap = document.getElementById('customBudgetWrap');
+        if (radio.value === 'Custom' && radio.checked) {
+          wrap.classList.remove('hidden');
+        } else {
+          wrap.classList.add('hidden');
+        }
+      });
+    });
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    async function submitOrder(e) {
+      e.preventDefault();
+
+      const checkedServices = [...document.querySelectorAll('input[name="service"]:checked')].map(el => {
+        if (el.id === 'otherServiceCheckbox') {
+          const customVal = customServiceInput.value.trim();
+          return customVal ? `Lainnya: ${customVal}` : 'Project Lainnya';
+        }
+        return el.value;
+      });
+
+      const serviceErr = document.getElementById('serviceError');
+      if (checkedServices.length === 0) {
+        serviceErr.classList.remove('hidden');
+        document.getElementById('servicesGrid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      serviceErr.classList.add('hidden');
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Mengirim Order...';
+
+      const name = document.getElementById('clName').value.trim();
+      const brand = document.getElementById('clBrand').value.trim() || '-';
+      const phone = document.getElementById('clPhone').value.trim();
+      const location = document.getElementById('clLocation').value.trim() || '-';
+      const date = document.getElementById('clDate').value;
+      const duration = document.getElementById('clDuration').value;
+      const brief = document.getElementById('clBrief').value.trim() || '-';
+
+      let budget = document.querySelector('input[name="budget"]:checked').value;
+      if (budget === 'Custom') {
+        const customVal = document.getElementById('customBudgetInput').value.trim();
+        budget = customVal ? `Custom (${customVal})` : 'Custom / Diskusi';
+      }
+
+      const orderId = 'ORD-' + Date.now().toString().slice(-6);
+      const createdAt = new Date().toISOString();
+
+      // Kirim ke Google Sheets (tab: Client_Orders)
+      try {
+        await fetch(CLOUD_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sheet: 'Client_Orders',
+            mode: 'append',
+            rows: [[
+              orderId, createdAt, name, brand, phone, location,
+              checkedServices.join('; '), budget, date, duration, brief, 'Baru'
+            ]]
+          })
+        });
+      } catch (err) {
+        console.warn('Gagal kirim ke Sheets:', err);
+      }
+
+      // Siapkan pesan WhatsApp
+      const waText = [
+        `*ORDER PROJECT BARU — ALCIV STUDIO*`,
+        `ID Order: ${orderId}`,
+        `────────────────────────`,
+        `• *Nama:* ${name}`,
+        `• *Brand/Instansi:* ${brand}`,
+        `• *No. WA:* ${phone}`,
+        `• *Lokasi:* ${location}`,
+        `• *Project:* ${checkedServices.join(', ')}`,
+        `• *Range Budget:* ${budget}`,
+        `• *Tanggal:* ${date}`,
+        `• *Durasi:* ${duration}`,
+        `• *Brief:* ${brief}`,
+        `────────────────────────`,
+        `Mohon info ketersediaan jadwal & penawarannya ya, terima kasih!`
+      ].join('\n');
+
+      document.getElementById('waButton').href = `https://wa.me/${ALCIV_WA_NUMBER}?text=${encodeURIComponent(waText)}`;
+      document.getElementById('summaryBox').innerHTML = `
+        <p><strong>ID Order:</strong> ${escapeHtml(orderId)}</p>
+        <p><strong>Nama:</strong> ${escapeHtml(name)} (${escapeHtml(brand)})</p>
+        <p><strong>Project:</strong> ${escapeHtml(checkedServices.join(', '))}</p>
+        <p><strong>Range Budget:</strong> <span class="text-alciv-800 font-bold">${escapeHtml(budget)}</span></p>
+        <p><strong>Tanggal / Durasi:</strong> ${escapeHtml(date)} · ${escapeHtml(duration)}</p>
+      `;
+
+      document.getElementById('orderForm').classList.add('hidden');
+      document.getElementById('successCard').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Kirim Order Project →';
+    }
+
+    function resetFormView() {
+      document.getElementById('orderForm').reset();
+      customServiceWrap.classList.add('hidden');
+      customServiceInput.required = false;
+      document.getElementById('customBudgetWrap').classList.add('hidden');
+      document.getElementById('successCard').classList.add('hidden');
+      document.getElementById('orderForm').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

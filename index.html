@@ -146,7 +146,7 @@
               id="loginIdInput"
               type="text"
               autocomplete="off"
-              placeholder="Contoh: ADMIN atau ALC-001"
+              placeholder="Masukkan ID Anda"
               class="w-full px-4 py-3.5 rounded-2xl border-2 border-purple-100 focus:border-alciv-600 focus:ring-4 focus:ring-alciv-100 outline-none text-sm font-semibold uppercase tracking-wide transition"
             />
           </div>
@@ -159,21 +159,11 @@
         >
           Masuk ke Sistem
         </button>
-
-        <!-- Panduan ID Demo yang bisa langsung diklik -->
-        <div class="pt-4 border-t border-slate-100 space-y-2.5">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center">
-            Klik ID Demo untuk Masuk Cepat
-          </p>
-          <div id="demoIdContainer" class="flex flex-wrap gap-2 justify-center">
-            <!-- Dirender dinamis oleh JS -->
-          </div>
-        </div>
       </form>
     </div>
 
     <p class="relative z-10 text-xs text-purple-200 mt-6 text-center">
-      &copy; <span id="loginYear">2026</span> <strong class="text-gold-300">ALCIV</strong> — Seluruh data tersimpan lokal di browser.
+      &copy; <span id="loginYear">2026</span> <strong class="text-gold-300">ALCIV</strong> — Seluruh data terhubung dengan Cloud.
     </p>
   </div>
 
@@ -740,7 +730,7 @@
       session: 'alciv_hub_session_v1'
     };
 
-    // Data awal (seed) realistis agar aplikasi langsung hidup
+    // Data awal (seed) sebagai fallback jika cloud belum terhubung
     const SEED_USERS = [
       { id: 'ADMIN', name: 'Owner / Admin Alciv', role: 'admin', label: 'Owner & Finance' },
       { id: 'ALC-001', name: 'Ninda', role: 'crew', label: 'Creative & Social Media' },
@@ -991,31 +981,6 @@
     // ========================================================
     // LOGIN & SESSION
     // ========================================================
-    function renderDemoLoginChips() {
-      const users = loadLS(KEYS.users, SEED_USERS);
-      const container = document.getElementById('demoIdContainer');
-      container.innerHTML = users.map(u => {
-        const isAdm = u.role === 'admin';
-        const style = isAdm
-          ? 'bg-gold-400 text-alciv-900 border-gold-500 hover:bg-gold-300'
-          : 'bg-alciv-50 text-alciv-800 border-purple-200 hover:bg-alciv-100';
-        return `
-          <button
-            type="button"
-            onclick="quickLogin('${escapeHtml(u.id)}')"
-            class="px-3 py-1.5 rounded-xl border text-[11px] font-bold transition active:scale-95 ${style}"
-          >
-            ${escapeHtml(u.id)} · ${escapeHtml(u.name.split(' ')[0])}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function quickLogin(id) {
-      document.getElementById('loginIdInput').value = id;
-      performLogin(id);
-    }
-
     function handleLogin(e) {
       e.preventDefault();
       const inputId = document.getElementById('loginIdInput').value.trim().toUpperCase();
@@ -1028,7 +993,7 @@
       const errEl = document.getElementById('loginError');
 
       if (!found) {
-        errEl.textContent = 'ID tidak ditemukan. Gunakan ADMIN atau ID Crew yang terdaftar.';
+        errEl.textContent = 'ID tidak ditemukan. Silakan periksa kembali ID Anda.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -1046,7 +1011,6 @@
       document.getElementById('mainApp').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
       document.getElementById('loginIdInput').value = '';
-      renderDemoLoginChips();
       showToast('Anda telah keluar.');
     }
 
@@ -1113,7 +1077,6 @@
       document.getElementById('activeDivisionLabelCt').textContent = label;
       document.getElementById('activeDivisionLabelPl').textContent = label;
 
-      // Sinkronkan default dropdown form ke divisi yang sedang dipilih
       if (div !== 'ALL') {
         document.getElementById('odDivision').value = div;
         document.getElementById('ctDivision').value = div;
@@ -1288,7 +1251,6 @@
       const pendingCount = data.filter(a => a.status === 'Menunggu Validasi Admin').length;
       const totalValue = data.reduce((sum, a) => sum + (Number(a.projectValue) || 0), 0);
 
-      // Kartu Ringkasan — Total Nilai Project HANYA untuk ADMIN
       const cardsEl = document.getElementById('activitySummaryCards');
       if (isAdmin()) {
         cardsEl.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4';
@@ -1328,7 +1290,6 @@
         `;
       }
 
-      // Header Tabel — Kolom Nilai Project & Aksi Admin HANYA untuk ADMIN
       const thead = document.getElementById('activitiesTableHead');
       thead.innerHTML = `
         <tr class="bg-alciv-800 text-white text-[11px] uppercase tracking-wider">
@@ -1342,7 +1303,6 @@
         </tr>
       `;
 
-      // Body Tabel
       const tbody = document.getElementById('activitiesTableBody');
       if (data.length === 0) {
         tbody.innerHTML = `
@@ -1752,7 +1712,6 @@
       document.getElementById('cmName').value = '';
       document.getElementById('cmRoleLabel').value = '';
       renderCrewManageView();
-      renderDemoLoginChips();
       showToast(`Crew "${name}" (${id}) berhasil ditambahkan!`);
     }
 
@@ -1761,7 +1720,6 @@
       const updated = loadLS(KEYS.users, SEED_USERS).filter(u => u.id !== id);
       saveLS(KEYS.users, updated);
       renderCrewManageView();
-      renderDemoLoginChips();
       showToast(`ID Crew ${id} dihapus.`);
     }
 
@@ -1799,13 +1757,10 @@
       document.getElementById('ctDate').value = getTodayISO();
       document.getElementById('plDate').value = getTodayISO();
 
-      // Pastikan seed data tersedia di localStorage
       loadLS(KEYS.users, SEED_USERS);
       loadLS(KEYS.activities, SEED_ACTIVITIES);
       loadLS(KEYS.contents, SEED_CONTENTS);
       loadLS(KEYS.plans, SEED_PLANS);
-
-      renderDemoLoginChips();
 
       // Pulihkan session login jika ada
       const savedSession = localStorage.getItem(KEYS.session);
@@ -1854,7 +1809,6 @@
           localStorage.setItem('alciv_hub_plans_v1', JSON.stringify(data.plans));
         }
 
-        if (typeof renderDemoLoginChips === 'function') renderDemoLoginChips();
         if (typeof renderAllActiveViews === 'function') renderAllActiveViews();
         if (typeof populateMonthFilter === 'function') populateMonthFilter();
         if (typeof populateOnDutyActivityDropdown === 'function') populateOnDutyActivityDropdown();
@@ -1916,3 +1870,4 @@
 
 </body>
 </html>
+```[cite: 8]

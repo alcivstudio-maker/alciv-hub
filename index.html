@@ -712,6 +712,26 @@
         >
           Hapus Pas Foto
         </button>
+
+        <div class="pt-4 mt-2 border-t border-slate-100 text-left">
+          <label for="profileEmailInput" class="block text-xs font-semibold text-slate-600 mb-1.5">Email Notifikasi (Gmail)</label>
+          <div class="flex gap-2">
+            <input
+              id="profileEmailInput"
+              type="email"
+              placeholder="nama@gmail.com"
+              class="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-alciv-500"
+            />
+            <button
+              type="button"
+              onclick="saveUserEmail()"
+              class="px-3.5 py-2 rounded-xl bg-alciv-800 hover:bg-alciv-900 text-white text-xs font-semibold transition shrink-0"
+            >
+              Simpan
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1">Digunakan untuk menerima notifikasi validasi &amp; update ke HP.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -914,9 +934,24 @@
       return 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(Number(num) || 0));
     }
 
+    function normalizeDateLocal(dateStr) {
+      if (!dateStr) return '';
+      const s = String(dateStr).trim();
+      // Jika format sudah YYYY-MM-DD (tanpa jam/T), langsung pakai
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      // Jika format ISO UTC dari Google Sheets (misal 2026-12-31T17:00:00.000Z), konversi ke zona waktu lokal (WIB)
+      const d = new Date(s);
+      if (isNaN(d.getTime())) return s.slice(0, 10);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
     function formatDateID(dateStr) {
-      if (!dateStr) return '-';
-      const d = new Date(dateStr + 'T00:00:00');
+      const local = normalizeDateLocal(dateStr);
+      if (!local) return '-';
+      const d = new Date(local + 'T00:00:00');
       if (isNaN(d.getTime())) return dateStr;
       return new Intl.DateTimeFormat('id-ID', {
         day: '2-digit',
@@ -926,7 +961,8 @@
     }
 
     function getMonthKey(dateStr) {
-      return dateStr ? String(dateStr).slice(0, 7) : '';
+      const local = normalizeDateLocal(dateStr);
+      return local ? local.slice(0, 7) : '';
     }
 
     function formatMonthLabel(ym) {
@@ -1124,6 +1160,8 @@
 
       document.getElementById('profileModalName').textContent = currentUser.name;
       document.getElementById('profileModalId').textContent = `ID: ${currentUser.id} • ${currentUser.label || currentUser.role}`;
+      const emailInput = document.getElementById('profileEmailInput');
+      if (emailInput) emailInput.value = currentUser.email || '';
 
       if (photo) {
         preview.innerHTML = `<img src="${escapeHtml(photo)}" alt="Pas Foto" class="w-full h-full object-cover" />`;
@@ -1152,7 +1190,7 @@
       reader.onload = function(evt) {
         const img = new Image();
         img.onload = function() {
-          const size = 200;
+          const size = 160;
           const canvas = document.createElement('canvas');
           canvas.width = size;
           canvas.height = size;
@@ -1163,7 +1201,7 @@
           const sy = (img.height - minSide) / 2;
           ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
 
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
           saveUserPhoto(dataUrl);
         };
         img.src = evt.target.result;
@@ -1171,14 +1209,17 @@
       reader.readAsDataURL(file);
     }
 
+    window.lastPhotoUpdateTime = 0;
+
     function saveUserPhoto(dataUrl) {
       const users = loadLS(KEYS.users, SEED_USERS);
-      const idx = users.findIndex(u => u.id.toUpperCase() === currentUser.id.toUpperCase());
+      const idx = users.findIndex(u => String(u.id).toUpperCase() === String(currentUser.id).toUpperCase());
       if (idx !== -1) {
         users[idx].photo = dataUrl;
         currentUser.photo = dataUrl;
+        window.lastPhotoUpdateTime = Date.now();
         saveLS(KEYS.users, users);
-        saveLS(KEYS.session, currentUser);
+        localStorage.setItem(KEYS.session, JSON.stringify(currentUser));
       }
 
       renderHeaderAvatar();
@@ -1186,7 +1227,23 @@
       if (isAdmin()) renderCrewManageView();
       renderActivitiesView();
       addAdminNotification('Profil', dataUrl ? 'memperbarui pas foto profilnya.' : 'menghapus pas foto profilnya.');
-      showToast(dataUrl ? 'Pas foto profil berhasil diperbarui!' : 'Pas foto profil dihapus.');
+      showToast(dataUrl ? 'Pas foto profil berhasil diperbarui & disimpan!' : 'Pas foto profil dihapus.');
+    }
+
+    function saveUserEmail() {
+      const input = document.getElementById('profileEmailInput');
+      if (!input) return;
+      const email = input.value.trim();
+      const users = loadLS(KEYS.users, SEED_USERS);
+      const idx = users.findIndex(u => String(u.id).toUpperCase() === String(currentUser.id).toUpperCase());
+      if (idx !== -1) {
+        users[idx].email = email;
+        currentUser.email = email;
+        window.lastPhotoUpdateTime = Date.now();
+        saveLS(KEYS.users, users);
+        localStorage.setItem(KEYS.session, JSON.stringify(currentUser));
+        showToast(email ? 'Email notifikasi berhasil disimpan!' : 'Email notifikasi dihapus.');
+      }
     }
 
     function removeProfilePhoto() {
@@ -1349,6 +1406,10 @@
       const cts = loadLS(KEYS.contents, SEED_CONTENTS);
       const pls = loadLS(KEYS.plans, SEED_PLANS);
       const monthsSet = new Set();
+      // Selalu sertakan bulan saat ini (realtime)
+      const currentMonthKey = getMonthKey(getTodayISO());
+      if (currentMonthKey) monthsSet.add(currentMonthKey);
+
       [...acts, ...cts, ...pls].forEach(item => {
         const mk = getMonthKey(item.date);
         if (mk) monthsSet.add(mk);
@@ -1621,7 +1682,7 @@
         document.getElementById('activityModalTitle').textContent = 'Edit Kegiatan & Nilai Project';
         document.getElementById('amId').value = a.id;
         document.getElementById('amDivision').value = a.division;
-        document.getElementById('amDate').value = a.date;
+        document.getElementById('amDate').value = normalizeDateLocal(a.date);
         document.getElementById('amName').value = a.name;
         document.getElementById('amLocation').value = a.location || '';
         document.getElementById('amValue').value = a.projectValue || 0;
@@ -2079,9 +2140,19 @@
         const data = await res.json();
 
         if (Array.isArray(data.users) && data.users.length) {
-          localStorage.setItem(KEYS.users, JSON.stringify(data.users));
+          const localUsers = loadLS(KEYS.users, SEED_USERS);
+          const mergedUsers = data.users.map(cu => {
+            const lu = localUsers.find(x => String(x.id).toUpperCase() === String(cu.id).toUpperCase());
+            if (!lu) return cu;
+            return {
+              ...cu,
+              photo: cu.photo || lu.photo || '',
+              email: cu.email || lu.email || ''
+            };
+          });
+          localStorage.setItem(KEYS.users, JSON.stringify(mergedUsers));
           if (currentUser) {
-            const refreshed = data.users.find(u => String(u.id).toUpperCase() === String(currentUser.id).toUpperCase());
+            const refreshed = mergedUsers.find(u => String(u.id).toUpperCase() === String(currentUser.id).toUpperCase());
             if (refreshed) {
               currentUser = refreshed;
               localStorage.setItem(KEYS.session, JSON.stringify(refreshed));
@@ -2195,7 +2266,7 @@
         ]));
       } else if (key === KEYS.users) {
         pushSheetToCloud('Users', data.map(u => [
-          u.id, u.name, u.role, u.label || '', u.photo || ''
+          u.id, u.name, u.role, u.label || '', u.photo || '', u.email || ''
         ]));
       } else if (key === KEYS.notifications) {
         pushSheetToCloud('Notifications', data.map(n => [

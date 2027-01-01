@@ -919,7 +919,14 @@
     }
 
     function saveLS(key, data) {
-      localStorage.setItem(key, JSON.stringify(data));
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (err) {
+        console.warn('localStorage penuh:', err);
+        if (typeof showToast === 'function') {
+          showToast('Penyimpanan browser penuh, tetap mencoba sinkron ke Cloud.', true);
+        }
+      }
     }
 
     function escapeHtml(str) {
@@ -1190,7 +1197,7 @@
       reader.onload = function(evt) {
         const img = new Image();
         img.onload = function() {
-          const size = 160;
+          const size = 100;
           const canvas = document.createElement('canvas');
           canvas.width = size;
           canvas.height = size;
@@ -1201,7 +1208,11 @@
           const sy = (img.height - minSide) / 2;
           ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
 
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          // Kompresi lebih ringan (~2-5 KB) agar pasti muat di 1 sel Google Sheets & localStorage HP
+          let dataUrl = canvas.toDataURL('image/jpeg', 0.5);
+          if (dataUrl.length > 45000) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.35);
+          }
           saveUserPhoto(dataUrl);
         };
         img.src = evt.target.result;
@@ -2141,13 +2152,15 @@
 
         if (Array.isArray(data.users) && data.users.length) {
           const localUsers = loadLS(KEYS.users, SEED_USERS);
+          const recentlyUpdated = (Date.now() - (window.lastPhotoUpdateTime || 0)) < 15000;
           const mergedUsers = data.users.map(cu => {
             const lu = localUsers.find(x => String(x.id).toUpperCase() === String(cu.id).toUpperCase());
             if (!lu) return cu;
+            const useLocalPhoto = recentlyUpdated && currentUser && String(cu.id).toUpperCase() === String(currentUser.id).toUpperCase();
             return {
               ...cu,
-              photo: cu.photo || lu.photo || '',
-              email: cu.email || lu.email || ''
+              photo: useLocalPhoto ? (lu.photo || '') : (cu.photo || lu.photo || ''),
+              email: useLocalPhoto ? (lu.email || cu.email || '') : (cu.email || lu.email || '')
             };
           });
           localStorage.setItem(KEYS.users, JSON.stringify(mergedUsers));

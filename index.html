@@ -1137,11 +1137,60 @@
               <p class="text-xs text-slate-800 mt-1 leading-snug">
                 <strong class="text-alciv-900">${escapeHtml(n.byName)}</strong> ${escapeHtml(n.message)}
               </p>
+              ${(isAdmin() && n.type === 'On-Duty') ? `
+                <button
+                  type="button"
+                  onclick="validateFromNotif('${escapeHtml(n.id)}')"
+                  class="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-alciv-700 hover:bg-alciv-800 text-gold-300 text-[10px] font-bold shadow-sm transition active:scale-95"
+                >
+                  Cek &amp; Validasi →
+                </button>
+              ` : ''}
             </div>
             ${!n.read ? '<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0 mt-2"></span>' : ''}
           </div>
         `;
       }).join('');
+    }
+
+    let pendingNotifIdToRead = null;
+
+    function validateFromNotif(notifId) {
+      if (!isAdmin()) return;
+      const notifs = loadLS(KEYS.notifications, SEED_NOTIFICATIONS);
+      const n = notifs.find(x => x.id === notifId);
+      if (!n) return;
+
+      // Simpan ID notifikasi; baru ditandai terbaca saat Admin menekan "Simpan Kegiatan"
+      pendingNotifIdToRead = notifId;
+
+      // Cari nama kegiatan yang dikutip di dalam pesan notifikasi (di antara tanda kutip "...")
+      const msg = String(n.message || '');
+      const match = msg.match(/"([^"]+)"/);
+      const actName = match ? match[1].trim().toLowerCase() : '';
+
+      const acts = loadLS(KEYS.activities, SEED_ACTIVITIES);
+      let target = null;
+      if (actName) {
+        target = acts.find(a => String(a.name || '').trim().toLowerCase() === actName);
+      }
+      if (!target) {
+        // Fallback: cari kegiatan terbaru yang melibatkan byId crew tersebut
+        const byId = String(n.byId || '').toUpperCase();
+        target = acts.find(a =>
+          (String(a.createdBy || '').toUpperCase() === byId) ||
+          (Array.isArray(a.crews) && a.crews.some(c => String(c.crewId || '').toUpperCase() === byId))
+        );
+      }
+
+      closeNotifModal();
+      switchSubTab('activities');
+
+      if (target) {
+        openActivityModal(target.id);
+      } else {
+        showToast('Kegiatan tidak ditemukan di daftar. Silakan cek manual di tabel.', true);
+      }
     }
 
     function markAllNotifsRead() {
@@ -1802,6 +1851,7 @@
     }
 
     function closeActivityModal() {
+      pendingNotifIdToRead = null;
       document.getElementById('activityModal').classList.add('hidden');
     }
 
@@ -1855,6 +1905,16 @@
       }
 
       saveLS(KEYS.activities, acts);
+      if (pendingNotifIdToRead) {
+        const notifs = loadLS(KEYS.notifications, SEED_NOTIFICATIONS);
+        const nIdx = notifs.findIndex(x => x.id === pendingNotifIdToRead);
+        if (nIdx !== -1 && !notifs[nIdx].read) {
+          notifs[nIdx].read = true;
+          saveLS(KEYS.notifications, notifs);
+          updateAdminNotifBadge();
+        }
+        pendingNotifIdToRead = null;
+      }
       closeActivityModal();
       populateMonthFilter();
       populateOnDutyActivityDropdown();

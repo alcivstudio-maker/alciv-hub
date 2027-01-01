@@ -195,7 +195,7 @@
           </p>
         </div>
 
-        <!-- Info User Login (Klik Avatar untuk Upload Pas Foto) & Notifikasi Admin -->
+        <!-- Info User Login (Klik Avatar untuk Upload Pas Foto) & Notifikasi -->
         <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 bg-alciv-900/45 backdrop-blur border border-white/15 rounded-2xl px-3 py-2">
           <!-- Avatar Pas Foto (Klik untuk ganti/upload foto) -->
           <button
@@ -222,13 +222,13 @@
             <p id="headerUserId" class="text-[11px] font-mono text-purple-200 leading-tight mt-0.5">ID: ADMIN</p>
           </div>
 
-          <!-- Tombol Notifikasi Khusus ADMIN -->
+          <!-- Tombol Notifikasi (Admin & Crew) -->
           <button
             id="btnAdminNotif"
             type="button"
             onclick="openNotifModal()"
             class="hidden relative items-center justify-center p-2 rounded-xl bg-white/10 hover:bg-gold-400 hover:text-alciv-900 text-white transition active:scale-95 shrink-0"
-            title="Notifikasi Aktivitas Crew"
+            title="Notifikasi Aktivitas & Validasi"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -238,17 +238,20 @@
             </span>
           </button>
 
+          <!-- Tombol Refresh Data -->
           <button
+            id="btnRefreshHub"
             type="button"
-            onclick="syncHubFromCloud(true)"
-            class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/10 hover:bg-alciv-500 text-white text-xs font-semibold transition active:scale-95 shrink-0"
-            title="Sinkronkan ulang dari Google Sheets"
+            onclick="refreshHubData()"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-alciv-500 text-white text-xs font-semibold transition active:scale-95 shrink-0 disabled:opacity-60"
+            title="Refresh data terbaru dari Google Sheets"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <svg id="refreshIcon" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            <span class="hidden md:inline">Sync</span>
+            <span id="refreshLabel">Refresh</span>
           </button>
+
           <button
             type="button"
             onclick="handleLogout()"
@@ -714,14 +717,14 @@
   </div>
 
   <!-- ======================================================== -->
-  <!-- MODAL: NOTIFIKASI AKTIVITAS CREW (KHUSUS ADMIN)          -->
+  <!-- MODAL: NOTIFIKASI (ADMIN & CREW)                         -->
   <!-- ======================================================== -->
   <div id="notifModal" class="fixed inset-0 z-50 hidden bg-alciv-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden animate-pop-in">
       <div class="px-6 py-4 bg-alciv-800 text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
-          <h3 class="font-display font-bold text-base">Notifikasi Aktivitas</h3>
-          <span id="notifModalCount" class="px-2 py-0.5 rounded-full bg-gold-400 text-alciv-900 text-[10px] font-extrabold">0</span>
+          <h3 class="font-display font-bold text-base">Notifikasi</h3>
+          <span id="notifModalCount" class="px-2 py-0.5 rounded-full bg-gold-400 text-alciv-900 text-[10px] font-extrabold">0 Baru</span>
         </div>
         <button type="button" onclick="closeNotifModal()" class="text-purple-200 hover:text-white">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -870,13 +873,11 @@
       { id: 'ALC-011', name: 'Fikri Alfadlih', role: 'crew', label: 'Crew Alciv', photo: '' }
     ];
 
-    // SEMUA KEGIATAN, KONTEN, PLAN, NOTIFIKASI DIRESET KOSONG
     const SEED_ACTIVITIES = [];
     const SEED_CONTENTS = [];
     const SEED_PLANS = [];
     const SEED_NOTIFICATIONS = [];
 
-    // State Aktif
     let currentUser = null;
     let selectedDivision = 'ALL';
     let activeSubTab = 'activities';
@@ -982,38 +983,48 @@
     }
 
     // ========================================================
-    // FITUR NOTIFIKASI KHUSUS ADMIN
+    // FITUR NOTIFIKASI (ADMIN & CREW)
     // ========================================================
-    function addAdminNotification(type, message) {
+    function addNotification(targetId, type, message) {
       if (!currentUser) return;
       const notifs = loadLS(KEYS.notifications, SEED_NOTIFICATIONS);
       notifs.unshift({
-        id: 'ntf-' + Date.now(),
-        type, // 'On-Duty' | 'Konten' | 'Plan' | 'Profil'
+        id: 'ntf-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        targetId: String(targetId || 'ADMIN').toUpperCase(),
+        type, // 'On-Duty' | 'Konten' | 'Plan' | 'Profil' | 'Validasi'
         message,
         byId: currentUser.id,
         byName: currentUser.name,
         time: getNowTimeLabel(),
         read: false
       });
-      // Batasi maksimal 50 notifikasi terakhir agar tetap ringan
-      saveLS(KEYS.notifications, notifs.slice(0, 50));
+      saveLS(KEYS.notifications, notifs.slice(0, 100));
       updateAdminNotifBadge();
+    }
+
+    function addAdminNotification(type, message) {
+      addNotification('ADMIN', type, message);
+    }
+
+    function getMyNotifications() {
+      if (!currentUser) return [];
+      const all = loadLS(KEYS.notifications, SEED_NOTIFICATIONS);
+      if (isAdmin()) {
+        return all.filter(n => !n.targetId || String(n.targetId).toUpperCase() === 'ADMIN');
+      }
+      return all.filter(n => String(n.targetId || '').toUpperCase() === String(currentUser.id).toUpperCase());
     }
 
     function updateAdminNotifBadge() {
       const btn = document.getElementById('btnAdminNotif');
       const badge = document.getElementById('adminNotifBadge');
-      if (!btn || !badge) return;
-      if (!isAdmin()) {
-        btn.classList.add('hidden');
-        btn.classList.remove('flex');
-        return;
-      }
+      if (!btn || !badge || !currentUser) return;
+
       btn.classList.remove('hidden');
       btn.classList.add('flex');
-      const notifs = loadLS(KEYS.notifications, SEED_NOTIFICATIONS);
-      const unreadCount = notifs.filter(n => !n.read).length;
+
+      const myNotifs = getMyNotifications();
+      const unreadCount = myNotifs.filter(n => !n.read).length;
       if (unreadCount > 0) {
         badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
         badge.classList.remove('hidden');
@@ -1023,7 +1034,7 @@
     }
 
     function openNotifModal() {
-      if (!isAdmin()) return;
+      if (!currentUser) return;
       renderNotifList();
       document.getElementById('notifModal').classList.remove('hidden');
     }
@@ -1033,22 +1044,24 @@
     }
 
     function renderNotifList() {
-      const notifs = loadLS(KEYS.notifications, SEED_NOTIFICATIONS);
+      const notifs = getMyNotifications();
       const unreadCount = notifs.filter(n => !n.read).length;
       document.getElementById('notifModalCount').textContent = `${unreadCount} Baru`;
       const container = document.getElementById('notifListContainer');
       if (notifs.length === 0) {
-        container.innerHTML = `<div class="py-10 text-center text-slate-400 text-xs">Belum ada notifikasi aktivitas crew.</div>`;
+        container.innerHTML = `<div class="py-10 text-center text-slate-400 text-xs">Belum ada notifikasi.</div>`;
         return;
       }
       container.innerHTML = notifs.map(n => {
-        const typeCls = n.type === 'On-Duty'
-          ? 'bg-alciv-100 text-alciv-800'
-          : n.type === 'Konten'
-            ? 'bg-emerald-100 text-emerald-800'
-            : n.type === 'Plan'
-              ? 'bg-sky-100 text-sky-800'
-              : 'bg-gold-300/70 text-alciv-900';
+        const typeCls = n.type === 'Validasi'
+          ? 'bg-emerald-100 text-emerald-800'
+          : n.type === 'On-Duty'
+            ? 'bg-alciv-100 text-alciv-800'
+            : n.type === 'Konten'
+              ? 'bg-purple-100 text-purple-800'
+              : n.type === 'Plan'
+                ? 'bg-sky-100 text-sky-800'
+                : 'bg-gold-300/70 text-alciv-900';
         return `
           <div class="p-3.5 flex items-start gap-3 ${n.read ? 'bg-white' : 'bg-alciv-50/70'} rounded-xl transition">
             <div class="w-8 h-8 rounded-full bg-alciv-800 text-gold-300 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
@@ -1070,7 +1083,10 @@
     }
 
     function markAllNotifsRead() {
-      const notifs = loadLS(KEYS.notifications, SEED_NOTIFICATIONS).map(n => ({ ...n, read: true }));
+      const myIds = new Set(getMyNotifications().map(n => n.id));
+      const notifs = loadLS(KEYS.notifications, SEED_NOTIFICATIONS).map(n =>
+        myIds.has(n.id) ? { ...n, read: true } : n
+      );
       saveLS(KEYS.notifications, notifs);
       updateAdminNotifBadge();
       renderNotifList();
@@ -1078,7 +1094,9 @@
     }
 
     function clearAllNotifs() {
-      saveLS(KEYS.notifications, []);
+      const myIds = new Set(getMyNotifications().map(n => n.id));
+      const remaining = loadLS(KEYS.notifications, SEED_NOTIFICATIONS).filter(n => !myIds.has(n.id));
+      saveLS(KEYS.notifications, remaining);
       updateAdminNotifBadge();
       renderNotifList();
       showToast('Log notifikasi dibersihkan.');
@@ -1134,7 +1152,6 @@
       reader.onload = function(evt) {
         const img = new Image();
         img.onload = function() {
-          // Kompresi & crop kotak 200x200 px agar aman di Google Sheets (< 50rb karakter)
           const size = 200;
           const canvas = document.createElement('canvas');
           canvas.width = size;
@@ -1165,7 +1182,7 @@
       }
 
       renderHeaderAvatar();
-      openProfileModal(); // refresh preview
+      openProfileModal();
       if (isAdmin()) renderCrewManageView();
       renderActivitiesView();
       addAdminNotification('Profil', dataUrl ? 'memperbarui pas foto profilnya.' : 'menghapus pas foto profilnya.');
@@ -1642,7 +1659,23 @@
       if (id) {
         const idx = acts.findIndex(a => a.id === id);
         if (idx !== -1) {
+          const oldStatus = acts[idx].status;
+          const targetCrews = Array.isArray(acts[idx].crews) ? acts[idx].crews : [];
           acts[idx] = { ...acts[idx], ...payload };
+
+          // Kirim notifikasi ke crew jika kegiatan baru divalidasi oleh Admin
+          if (oldStatus === 'Menunggu Validasi Admin' && payload.status !== 'Menunggu Validasi Admin') {
+            const uniqueCrewIds = [...new Set(targetCrews.map(c => String(c.crewId || '').toUpperCase()).filter(Boolean))];
+            uniqueCrewIds.forEach(cid => {
+              if (cid !== 'ADMIN') {
+                addNotification(
+                  cid,
+                  'Validasi',
+                  `telah memvalidasi kegiatan "${payload.name}" (Status: ${payload.status}).`
+                );
+              }
+            });
+          }
           showToast('Kegiatan berhasil diperbarui!');
         }
       } else {
@@ -1705,9 +1738,23 @@
       const target = acts.find(a => a.id === targetId);
       if (source && target) {
         if (!Array.isArray(target.crews)) target.crews = [];
-        target.crews.push(...(source.crews || []));
+        const mergedCrews = source.crews || [];
+        target.crews.push(...mergedCrews);
         acts = acts.filter(a => a.id !== sourceId);
         saveLS(KEYS.activities, acts);
+
+        // Kirim notifikasi validasi ke setiap crew yang entrinya digabungkan
+        const uniqueCrewIds = [...new Set(mergedCrews.map(c => String(c.crewId || '').toUpperCase()).filter(Boolean))];
+        uniqueCrewIds.forEach(cid => {
+          if (cid !== 'ADMIN') {
+            addNotification(
+              cid,
+              'Validasi',
+              `telah memvalidasi & menghubungkan entri "${source.name}" ke kegiatan "${target.name}".`
+            );
+          }
+        });
+
         showToast(`Entri crew berhasil dihubungkan ke "${target.name}"!`);
       }
 
@@ -2005,7 +2052,6 @@
       loadLS(KEYS.plans, SEED_PLANS);
       loadLS(KEYS.notifications, SEED_NOTIFICATIONS);
 
-      // Pulihkan session login jika ada
       const savedSession = localStorage.getItem(KEYS.session);
       if (savedSession) {
         try {
@@ -2063,6 +2109,7 @@
         if (Array.isArray(data.notifications)) {
           const parsedNotifs = data.notifications.map(n => ({
             ...n,
+            targetId: n.targetId || 'ADMIN',
             read: n.read === true || n.read === 'true' || n.read === 'TRUE'
           }));
           localStorage.setItem(KEYS.notifications, JSON.stringify(parsedNotifs));
@@ -2082,6 +2129,33 @@
       }
     }
 
+    async function refreshHubData() {
+      const btn = document.getElementById('btnRefreshHub');
+      const icon = document.getElementById('refreshIcon');
+      const label = document.getElementById('refreshLabel');
+
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('animate-spin');
+      if (label) label.textContent = 'Memuat...';
+
+      try {
+        await syncHubFromCloud(true);
+      } finally {
+        setTimeout(() => {
+          if (btn) btn.disabled = false;
+          if (icon) icon.classList.remove('animate-spin');
+          if (label) label.textContent = 'Refresh';
+        }, 400);
+      }
+    }
+
+    // Auto-refresh otomatis di latar belakang setiap 60 detik saat tab aktif
+    setInterval(() => {
+      if (currentUser && !document.hidden) {
+        syncHubFromCloud(false);
+      }
+    }, 60000);
+
     async function pushSheetToCloud(sheetName, rows) {
       try {
         await fetch(CLOUD_API_URL, {
@@ -2095,7 +2169,6 @@
       }
     }
 
-    // Otomatis kirim setiap perubahan ke Google Sheets
     const _originalSaveLS = window.saveLS;
     window.saveLS = function(key, data) {
       if (typeof _originalSaveLS === 'function') {
@@ -2126,8 +2199,9 @@
         ]));
       } else if (key === KEYS.notifications) {
         pushSheetToCloud('Notifications', data.map(n => [
-          n.id, n.type, n.message, n.byId || '', n.byName || '',
-          n.time || '', n.read ? 'TRUE' : 'FALSE'
+          n.id, n.targetId || 'ADMIN', n.type, n.message,
+          n.byId || '', n.byName || '', n.time || '',
+          n.read ? 'TRUE' : 'FALSE'
         ]));
       }
     };

@@ -173,7 +173,7 @@
     </div>
 
     <p class="relative z-10 text-xs text-purple-200 mt-6 text-center">
-      &copy; <span id="loginYear">2026</span> <strong class="text-gold-300">ALCIV</strong> — Seluruh data terhubung dengan Cloud.
+      &copy; <span id="loginYear">2027</span> <strong class="text-gold-300">ALCIV</strong> — Seluruh data terhubung dengan Cloud.
     </p>
   </div>
 
@@ -195,9 +195,24 @@
           </p>
         </div>
 
-        <!-- Info User Login & Tombol Sinkron/Keluar -->
-        <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 bg-alciv-900/45 backdrop-blur border border-white/15 rounded-2xl px-3.5 py-2">
-          <div class="text-left sm:text-right">
+        <!-- Info User Login (Klik Avatar untuk Upload Pas Foto) & Notifikasi Admin -->
+        <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 bg-alciv-900/45 backdrop-blur border border-white/15 rounded-2xl px-3 py-2">
+          <!-- Avatar Pas Foto (Klik untuk ganti/upload foto) -->
+          <button
+            type="button"
+            onclick="openProfileModal()"
+            class="relative group shrink-0 focus:outline-none"
+            title="Klik untuk upload / ganti pas foto profil"
+          >
+            <div id="headerAvatarContainer" class="w-10 h-10 rounded-full overflow-hidden border-2 border-gold-400 bg-alciv-700 flex items-center justify-center text-white font-display font-bold text-sm shadow">
+              A
+            </div>
+            <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-gold-400 text-alciv-900 flex items-center justify-center shadow text-[9px] font-bold">
+              ✎
+            </span>
+          </button>
+
+          <div class="text-left sm:text-right cursor-pointer" onclick="openProfileModal()" title="Edit Pas Foto Profil">
             <div class="flex items-center gap-2">
               <span id="headerUserName" class="text-sm font-bold text-white leading-tight">Owner / Admin</span>
               <span id="headerUserRoleBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-gold-400 text-alciv-900">
@@ -206,6 +221,23 @@
             </div>
             <p id="headerUserId" class="text-[11px] font-mono text-purple-200 leading-tight mt-0.5">ID: ADMIN</p>
           </div>
+
+          <!-- Tombol Notifikasi Khusus ADMIN -->
+          <button
+            id="btnAdminNotif"
+            type="button"
+            onclick="openNotifModal()"
+            class="hidden relative items-center justify-center p-2 rounded-xl bg-white/10 hover:bg-gold-400 hover:text-alciv-900 text-white transition active:scale-95 shrink-0"
+            title="Notifikasi Aktivitas Crew"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <span id="adminNotifBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">
+              0
+            </span>
+          </button>
+
           <button
             type="button"
             onclick="syncHubFromCloud(true)"
@@ -617,6 +649,7 @@
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-alciv-800 text-white text-[11px] uppercase tracking-wider">
+                  <th class="py-3 px-4 w-16 text-center">Foto</th>
                   <th class="py-3 px-4">ID Login</th>
                   <th class="py-3 px-4">Nama</th>
                   <th class="py-3 px-4">Posisi / Divisi</th>
@@ -636,8 +669,78 @@
 
     <!-- Footer -->
     <footer class="py-5 text-center text-xs text-slate-400">
-      &copy; <span id="footerYear">2026</span> <strong class="text-alciv-700">ALCIV</strong> — Sistem Rekapan Kegiatan, Konten &amp; Plan
+      &copy; <span id="footerYear">2027</span> <strong class="text-alciv-700">ALCIV</strong> — Sistem Rekapan Kegiatan, Konten &amp; Plan
     </footer>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: PROFIL & UPLOAD PAS FOTO PRIBADI                  -->
+  <!-- ======================================================== -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden bg-alciv-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden animate-pop-in">
+      <div class="px-6 py-4 bg-alciv-800 text-white flex items-center justify-between">
+        <h3 class="font-display font-bold text-base">Profil &amp; Pas Foto Saya</h3>
+        <button type="button" onclick="closeProfileModal()" class="text-purple-200 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-6 text-center space-y-4">
+        <div id="profileModalPreview" class="w-28 h-28 mx-auto rounded-2xl overflow-hidden border-4 border-gold-400 bg-alciv-100 flex items-center justify-center text-alciv-800 font-display font-extrabold text-3xl shadow-md">
+          A
+        </div>
+        <div>
+          <p id="profileModalName" class="font-display font-bold text-alciv-900 text-lg">-</p>
+          <p id="profileModalId" class="text-xs font-mono text-slate-500 mt-0.5">-</p>
+        </div>
+        <label class="block w-full py-2.5 px-4 rounded-xl bg-alciv-600 hover:bg-alciv-700 text-white text-xs font-bold cursor-pointer shadow-sm transition active:scale-[0.98]">
+          Pilih / Upload Pas Foto
+          <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+        </label>
+        <p class="text-[11px] text-slate-400">
+          Foto otomatis dikompresi agar ringan dan tersimpan ke Google Sheets.
+        </p>
+        <button
+          id="btnRemovePhoto"
+          type="button"
+          onclick="removeProfilePhoto()"
+          class="hidden text-xs font-bold text-rose-600 hover:text-rose-800"
+        >
+          Hapus Pas Foto
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: NOTIFIKASI AKTIVITAS CREW (KHUSUS ADMIN)          -->
+  <!-- ======================================================== -->
+  <div id="notifModal" class="fixed inset-0 z-50 hidden bg-alciv-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden animate-pop-in">
+      <div class="px-6 py-4 bg-alciv-800 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <h3 class="font-display font-bold text-base">Notifikasi Aktivitas</h3>
+          <span id="notifModalCount" class="px-2 py-0.5 rounded-full bg-gold-400 text-alciv-900 text-[10px] font-extrabold">0</span>
+        </div>
+        <button type="button" onclick="closeNotifModal()" class="text-purple-200 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="notifListContainer" class="flex-1 overflow-y-auto divide-y divide-purple-50 p-2">
+        <!-- Dirender dinamis -->
+      </div>
+      <div class="px-5 py-3 bg-alciv-50 border-t border-purple-100 flex items-center justify-between shrink-0">
+        <button type="button" onclick="markAllNotifsRead()" class="text-xs font-bold text-alciv-700 hover:underline">
+          Tandai Semua Dibaca
+        </button>
+        <button type="button" onclick="clearAllNotifs()" class="text-xs font-bold text-rose-600 hover:text-rose-800">
+          Bersihkan Log
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- ======================================================== -->
@@ -747,29 +850,31 @@
       activities: 'alciv_hub_activities_v2',
       contents: 'alciv_hub_contents_v2',
       plans: 'alciv_hub_plans_v2',
+      notifications: 'alciv_hub_notifications_v2',
       session: 'alciv_hub_session_v2'
     };
 
     // DAFTAR ID CREW & ADMIN PATEN
     const SEED_USERS = [
-      { id: 'ADMIN', name: 'Owner / Admin Alciv', role: 'admin', label: 'Owner & Finance' },
-      { id: 'ALC-001', name: 'Dieto Pratama', role: 'crew', label: 'Crew Alciv' },
-      { id: 'ALC-002', name: 'Nurmaidina', role: 'crew', label: 'Crew Alciv' },
-      { id: 'ALC-003', name: 'Erninda Maichel', role: 'crew', label: 'Crew Alciv' },
-      { id: 'ALC-004', name: 'Raka Andi Wijaya', role: 'crew', label: 'Crew Alciv' },
-      { id: 'ALC-005', name: 'Pramudya Harun Ayyubi', role: 'crew', label: 'Crew Alciv' },
-      { id: 'ALC-006', name: 'M Darvesh Haikal', role: 'crew', label: 'Crew Alciv' },
-      { id: 'ALC-007', name: 'Randiadi', role: 'crew', label: 'Crew Alciv' },
-      { id: 'ALC-008', name: 'Ari Rizky Pratama', role: 'crew', label: 'Crew Alciv' },
-      { id: 'ALC-009', name: 'M. Fachri Kurniawan', role: 'crew', label: 'Crew Alciv' },
-      { id: 'ALC-010', name: 'Stephen Po', role: 'crew', label: 'Crew Alciv' },
-      { id: 'ALC-011', name: 'Fikri Alfadlih', role: 'crew', label: 'Crew Alciv' }
+      { id: 'ADMIN', name: 'Owner / Admin Alciv', role: 'admin', label: 'Owner & Finance', photo: '' },
+      { id: 'ALC-001', name: 'Dieto Pratama', role: 'crew', label: 'Crew Alciv', photo: '' },
+      { id: 'ALC-002', name: 'Nurmaidina', role: 'crew', label: 'Crew Alciv', photo: '' },
+      { id: 'ALC-003', name: 'Erninda Maichel', role: 'crew', label: 'Crew Alciv', photo: '' },
+      { id: 'ALC-004', name: 'Raka Andi Wijaya', role: 'crew', label: 'Crew Alciv', photo: '' },
+      { id: 'ALC-005', name: 'Pramudya Harun Ayyubi', role: 'crew', label: 'Crew Alciv', photo: '' },
+      { id: 'ALC-006', name: 'M Darvesh Haikal', role: 'crew', label: 'Crew Alciv', photo: '' },
+      { id: 'ALC-007', name: 'Randiadi', role: 'crew', label: 'Crew Alciv', photo: '' },
+      { id: 'ALC-008', name: 'Ari Rizky Pratama', role: 'crew', label: 'Crew Alciv', photo: '' },
+      { id: 'ALC-009', name: 'M. Fachri Kurniawan', role: 'crew', label: 'Crew Alciv', photo: '' },
+      { id: 'ALC-010', name: 'Stephen Po', role: 'crew', label: 'Crew Alciv', photo: '' },
+      { id: 'ALC-011', name: 'Fikri Alfadlih', role: 'crew', label: 'Crew Alciv', photo: '' }
     ];
 
-    // SEMUA KEGIATAN, KONTEN, DAN PLAN DIRESET KOSONG
+    // SEMUA KEGIATAN, KONTEN, PLAN, NOTIFIKASI DIRESET KOSONG
     const SEED_ACTIVITIES = [];
     const SEED_CONTENTS = [];
     const SEED_PLANS = [];
+    const SEED_NOTIFICATIONS = [];
 
     // State Aktif
     let currentUser = null;
@@ -836,6 +941,25 @@
       return new Date(now - offset).toISOString().slice(0, 10);
     }
 
+    function getNowTimeLabel() {
+      return new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      }).format(new Date());
+    }
+
+    function getUserInitial(name) {
+      return String(name || 'A').trim().charAt(0).toUpperCase() || 'A';
+    }
+
+    function getUserPhotoById(crewId) {
+      const users = loadLS(KEYS.users, SEED_USERS);
+      const u = users.find(x => String(x.id).toUpperCase() === String(crewId || '').toUpperCase());
+      return (u && u.photo) ? u.photo : '';
+    }
+
     // Toast
     let toastTimeout = null;
     function showToast(msg, isError = false) {
@@ -855,6 +979,201 @@
 
     function isAdmin() {
       return currentUser && currentUser.role === 'admin';
+    }
+
+    // ========================================================
+    // FITUR NOTIFIKASI KHUSUS ADMIN
+    // ========================================================
+    function addAdminNotification(type, message) {
+      if (!currentUser) return;
+      const notifs = loadLS(KEYS.notifications, SEED_NOTIFICATIONS);
+      notifs.unshift({
+        id: 'ntf-' + Date.now(),
+        type, // 'On-Duty' | 'Konten' | 'Plan' | 'Profil'
+        message,
+        byId: currentUser.id,
+        byName: currentUser.name,
+        time: getNowTimeLabel(),
+        read: false
+      });
+      // Batasi maksimal 50 notifikasi terakhir agar tetap ringan
+      saveLS(KEYS.notifications, notifs.slice(0, 50));
+      updateAdminNotifBadge();
+    }
+
+    function updateAdminNotifBadge() {
+      const btn = document.getElementById('btnAdminNotif');
+      const badge = document.getElementById('adminNotifBadge');
+      if (!btn || !badge) return;
+      if (!isAdmin()) {
+        btn.classList.add('hidden');
+        btn.classList.remove('flex');
+        return;
+      }
+      btn.classList.remove('hidden');
+      btn.classList.add('flex');
+      const notifs = loadLS(KEYS.notifications, SEED_NOTIFICATIONS);
+      const unreadCount = notifs.filter(n => !n.read).length;
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function openNotifModal() {
+      if (!isAdmin()) return;
+      renderNotifList();
+      document.getElementById('notifModal').classList.remove('hidden');
+    }
+
+    function closeNotifModal() {
+      document.getElementById('notifModal').classList.add('hidden');
+    }
+
+    function renderNotifList() {
+      const notifs = loadLS(KEYS.notifications, SEED_NOTIFICATIONS);
+      const unreadCount = notifs.filter(n => !n.read).length;
+      document.getElementById('notifModalCount').textContent = `${unreadCount} Baru`;
+      const container = document.getElementById('notifListContainer');
+      if (notifs.length === 0) {
+        container.innerHTML = `<div class="py-10 text-center text-slate-400 text-xs">Belum ada notifikasi aktivitas crew.</div>`;
+        return;
+      }
+      container.innerHTML = notifs.map(n => {
+        const typeCls = n.type === 'On-Duty'
+          ? 'bg-alciv-100 text-alciv-800'
+          : n.type === 'Konten'
+            ? 'bg-emerald-100 text-emerald-800'
+            : n.type === 'Plan'
+              ? 'bg-sky-100 text-sky-800'
+              : 'bg-gold-300/70 text-alciv-900';
+        return `
+          <div class="p-3.5 flex items-start gap-3 ${n.read ? 'bg-white' : 'bg-alciv-50/70'} rounded-xl transition">
+            <div class="w-8 h-8 rounded-full bg-alciv-800 text-gold-300 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+              ${escapeHtml(getUserInitial(n.byName))}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${typeCls}">${escapeHtml(n.type)}</span>
+                <span class="text-[10px] text-slate-400 whitespace-nowrap">${escapeHtml(n.time || '')}</span>
+              </div>
+              <p class="text-xs text-slate-800 mt-1 leading-snug">
+                <strong class="text-alciv-900">${escapeHtml(n.byName)}</strong> ${escapeHtml(n.message)}
+              </p>
+            </div>
+            ${!n.read ? '<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0 mt-2"></span>' : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function markAllNotifsRead() {
+      const notifs = loadLS(KEYS.notifications, SEED_NOTIFICATIONS).map(n => ({ ...n, read: true }));
+      saveLS(KEYS.notifications, notifs);
+      updateAdminNotifBadge();
+      renderNotifList();
+      showToast('Semua notifikasi ditandai sudah dibaca.');
+    }
+
+    function clearAllNotifs() {
+      saveLS(KEYS.notifications, []);
+      updateAdminNotifBadge();
+      renderNotifList();
+      showToast('Log notifikasi dibersihkan.');
+    }
+
+    // ========================================================
+    // FITUR PROFIL & UPLOAD PAS FOTO PRIBADI
+    // ========================================================
+    function renderHeaderAvatar() {
+      const container = document.getElementById('headerAvatarContainer');
+      if (!container || !currentUser) return;
+      const photo = currentUser.photo || getUserPhotoById(currentUser.id);
+      if (photo) {
+        container.innerHTML = `<img src="${escapeHtml(photo)}" alt="${escapeHtml(currentUser.name)}" class="w-full h-full object-cover" />`;
+      } else {
+        container.innerHTML = escapeHtml(getUserInitial(currentUser.name));
+      }
+    }
+
+    function openProfileModal() {
+      if (!currentUser) return;
+      const photo = currentUser.photo || getUserPhotoById(currentUser.id);
+      const preview = document.getElementById('profileModalPreview');
+      const btnRemove = document.getElementById('btnRemovePhoto');
+
+      document.getElementById('profileModalName').textContent = currentUser.name;
+      document.getElementById('profileModalId').textContent = `ID: ${currentUser.id} • ${currentUser.label || currentUser.role}`;
+
+      if (photo) {
+        preview.innerHTML = `<img src="${escapeHtml(photo)}" alt="Pas Foto" class="w-full h-full object-cover" />`;
+        btnRemove.classList.remove('hidden');
+      } else {
+        preview.innerHTML = escapeHtml(getUserInitial(currentUser.name));
+        btnRemove.classList.add('hidden');
+      }
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.add('hidden');
+      document.getElementById('profilePhotoInput').value = '';
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Harap pilih file gambar (JPG/PNG).', true);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          // Kompresi & crop kotak 200x200 px agar aman di Google Sheets (< 50rb karakter)
+          const size = 200;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          saveUserPhoto(dataUrl);
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveUserPhoto(dataUrl) {
+      const users = loadLS(KEYS.users, SEED_USERS);
+      const idx = users.findIndex(u => u.id.toUpperCase() === currentUser.id.toUpperCase());
+      if (idx !== -1) {
+        users[idx].photo = dataUrl;
+        currentUser.photo = dataUrl;
+        saveLS(KEYS.users, users);
+        saveLS(KEYS.session, currentUser);
+      }
+
+      renderHeaderAvatar();
+      openProfileModal(); // refresh preview
+      if (isAdmin()) renderCrewManageView();
+      renderActivitiesView();
+      addAdminNotification('Profil', dataUrl ? 'memperbarui pas foto profilnya.' : 'menghapus pas foto profilnya.');
+      showToast(dataUrl ? 'Pas foto profil berhasil diperbarui!' : 'Pas foto profil dihapus.');
+    }
+
+    function removeProfilePhoto() {
+      saveUserPhoto('');
     }
 
     // ========================================================
@@ -899,6 +1218,8 @@
 
       document.getElementById('headerUserName').textContent = currentUser.name;
       document.getElementById('headerUserId').textContent = `ID: ${currentUser.id}`;
+      renderHeaderAvatar();
+
       const badge = document.getElementById('headerUserRoleBadge');
       if (isAdmin()) {
         badge.textContent = 'ADMIN';
@@ -917,6 +1238,7 @@
         if (activeSubTab === 'crewManage') activeSubTab = 'activities';
       }
 
+      updateAdminNotifBadge();
       populateDivisionSelects();
       renderDivisionNav();
       populateMonthFilter();
@@ -1029,6 +1351,7 @@
       renderContentsView();
       renderPlansView();
       if (isAdmin()) renderCrewManageView();
+      updateAdminNotifBadge();
     }
 
     // ========================================================
@@ -1090,12 +1413,14 @@
           createdBy: currentUser.id,
           crews: [crewEntry]
         });
+        addAdminNotification('On-Duty', `menambahkan kegiatan baru "${newName}" (${div}) — menunggu validasi.`);
         showToast('Kegiatan baru & On-Duty berhasil ditambahkan (Menunggu Validasi Admin).');
       } else {
         const target = acts.find(a => a.id === selectedActId);
         if (target) {
           if (!Array.isArray(target.crews)) target.crews = [];
           target.crews.push(crewEntry);
+          addAdminNotification('On-Duty', `mengisi On-Duty pada kegiatan "${target.name}" sebagai ${crewEntry.role}.`);
           showToast(`On-Duty Anda terhubung ke "${target.name}"!`);
         }
       }
@@ -1115,7 +1440,6 @@
         const matchMonth = month === 'ALL' || getMonthKey(a.date) === month;
         if (!matchDiv || !matchMonth) return false;
 
-        // ADMIN melihat semua kegiatan; CREW hanya melihat kegiatan on-duty miliknya sendiri
         if (isAdmin()) return true;
         const hasMyCrew = Array.isArray(a.crews) && a.crews.some(c =>
           String(c.crewId || '').toUpperCase() === String(currentUser.id).toUpperCase()
@@ -1212,12 +1536,19 @@
           : (a.crews || []).filter(c => String(c.crewId || '').toUpperCase() === String(currentUser.id).toUpperCase());
 
         const crewsHtml = visibleCrews.length > 0
-          ? visibleCrews.map(c => `
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-alciv-50 border border-purple-200 text-[11px] text-alciv-900 mr-1 mb-1">
-                <strong>${escapeHtml(c.name)}</strong>
-                <span class="text-slate-500">(${escapeHtml(c.role || '-')})</span>
-              </span>
-            `).join('')
+          ? visibleCrews.map(c => {
+              const photo = getUserPhotoById(c.crewId);
+              const avatarHtml = photo
+                ? `<img src="${escapeHtml(photo)}" class="w-4 h-4 rounded-full object-cover shrink-0" />`
+                : `<span class="w-4 h-4 rounded-full bg-alciv-700 text-gold-300 text-[9px] font-bold flex items-center justify-center shrink-0">${escapeHtml(getUserInitial(c.name))}</span>`;
+              return `
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-alciv-50 border border-purple-200 text-[11px] text-alciv-900 mr-1 mb-1">
+                  ${avatarHtml}
+                  <strong>${escapeHtml(c.name)}</strong>
+                  <span class="text-slate-500">(${escapeHtml(c.role || '-')})</span>
+                </span>
+              `;
+            }).join('')
           : '<span class="text-xs text-slate-400 italic">Belum ada crew</span>';
 
         const isPending = a.status === 'Menunggu Validasi Admin';
@@ -1385,7 +1716,7 @@
       renderActivitiesView();
     }
 
-    // Export CSV Rekapan Kegiatan (Proteksi Role Nilai Project & Crew)
+    // Export CSV Rekapan Kegiatan
     function exportActivitiesCSV() {
       const data = getFilteredActivities();
       if (data.length === 0) {
@@ -1425,18 +1756,22 @@
     // ========================================================
     function submitContent(e) {
       e.preventDefault();
+      const div = document.getElementById('ctDivision').value;
+      const title = document.getElementById('ctTitle').value.trim();
+      const platform = document.getElementById('ctPlatform').value;
       const contents = loadLS(KEYS.contents, SEED_CONTENTS);
       contents.unshift({
         id: 'ct-' + Date.now(),
-        division: document.getElementById('ctDivision').value,
-        title: document.getElementById('ctTitle').value.trim(),
-        platform: document.getElementById('ctPlatform').value,
+        division: div,
+        title: title,
+        platform: platform,
         date: document.getElementById('ctDate').value,
         link: document.getElementById('ctLink').value.trim(),
         note: document.getElementById('ctNote').value.trim(),
         createdBy: currentUser.id
       });
       saveLS(KEYS.contents, contents);
+      addAdminNotification('Konten', `menambahkan konten "${title}" (${platform} - ${div}).`);
       document.getElementById('ctTitle').value = '';
       document.getElementById('ctLink').value = '';
       document.getElementById('ctNote').value = '';
@@ -1498,17 +1833,20 @@
     // ========================================================
     function submitPlan(e) {
       e.preventDefault();
+      const div = document.getElementById('plDivision').value;
+      const title = document.getElementById('plTitle').value.trim();
       const plans = loadLS(KEYS.plans, SEED_PLANS);
       plans.unshift({
         id: 'pl-' + Date.now(),
-        division: document.getElementById('plDivision').value,
-        title: document.getElementById('plTitle').value.trim(),
+        division: div,
+        title: title,
         date: document.getElementById('plDate').value,
         pic: document.getElementById('plPic').value.trim() || currentUser.name,
         status: document.getElementById('plStatus').value,
         note: document.getElementById('plNote').value.trim()
       });
       saveLS(KEYS.plans, plans);
+      addAdminNotification('Plan', `menambahkan plan "${title}" (${div}).`);
       document.getElementById('plTitle').value = '';
       document.getElementById('plPic').value = '';
       document.getElementById('plNote').value = '';
@@ -1604,7 +1942,7 @@
         return;
       }
 
-      users.push({ id, name, role: 'crew', label });
+      users.push({ id, name, role: 'crew', label, photo: '' });
       saveLS(KEYS.users, users);
       document.getElementById('cmId').value = '';
       document.getElementById('cmName').value = '';
@@ -1624,24 +1962,30 @@
     function renderCrewManageView() {
       const users = loadLS(KEYS.users, SEED_USERS);
       const tbody = document.getElementById('crewManageTableBody');
-      tbody.innerHTML = users.map(u => `
-        <tr class="hover:bg-alciv-50/60 transition">
-          <td class="py-3 px-4 font-mono font-bold text-alciv-800">${escapeHtml(u.id)}</td>
-          <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(u.name)}</td>
-          <td class="py-3 px-4 text-slate-600">${escapeHtml(u.label || '-')}</td>
-          <td class="py-3 px-4 text-center">
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-gold-400 text-alciv-900' : 'bg-alciv-100 text-alciv-800'}">
-              ${escapeHtml(u.role)}
-            </span>
-          </td>
-          <td class="py-3 px-4 text-center">
-            ${u.role === 'admin'
-              ? '<span class="text-xs text-slate-400">-</span>'
-              : `<button type="button" onclick="deleteCrewUser('${escapeHtml(u.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Hapus</button>`
-            }
-          </td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = users.map(u => {
+        const avatarHtml = u.photo
+          ? `<img src="${escapeHtml(u.photo)}" alt="${escapeHtml(u.name)}" class="w-9 h-9 rounded-full object-cover border-2 border-purple-200 mx-auto" />`
+          : `<div class="w-9 h-9 rounded-full bg-alciv-100 text-alciv-800 font-display font-bold text-xs flex items-center justify-center border border-purple-200 mx-auto">${escapeHtml(getUserInitial(u.name))}</div>`;
+        return `
+          <tr class="hover:bg-alciv-50/60 transition">
+            <td class="py-2.5 px-4 text-center">${avatarHtml}</td>
+            <td class="py-3 px-4 font-mono font-bold text-alciv-800">${escapeHtml(u.id)}</td>
+            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(u.name)}</td>
+            <td class="py-3 px-4 text-slate-600">${escapeHtml(u.label || '-')}</td>
+            <td class="py-3 px-4 text-center">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-gold-400 text-alciv-900' : 'bg-alciv-100 text-alciv-800'}">
+                ${escapeHtml(u.role)}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-center">
+              ${u.role === 'admin'
+                ? '<span class="text-xs text-slate-400">-</span>'
+                : `<button type="button" onclick="deleteCrewUser('${escapeHtml(u.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Hapus</button>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     // ========================================================
@@ -1659,6 +2003,7 @@
       loadLS(KEYS.activities, SEED_ACTIVITIES);
       loadLS(KEYS.contents, SEED_CONTENTS);
       loadLS(KEYS.plans, SEED_PLANS);
+      loadLS(KEYS.notifications, SEED_NOTIFICATIONS);
 
       // Pulihkan session login jika ada
       const savedSession = localStorage.getItem(KEYS.session);
@@ -1687,12 +2032,18 @@
         if (!res.ok) return;
         const data = await res.json();
 
-        // Sinkronisasi daftar user jika cloud punya data (tetap prioritaskan v2 bila kosong)
         if (Array.isArray(data.users) && data.users.length) {
           localStorage.setItem(KEYS.users, JSON.stringify(data.users));
+          if (currentUser) {
+            const refreshed = data.users.find(u => String(u.id).toUpperCase() === String(currentUser.id).toUpperCase());
+            if (refreshed) {
+              currentUser = refreshed;
+              localStorage.setItem(KEYS.session, JSON.stringify(refreshed));
+              if (typeof renderHeaderAvatar === 'function') renderHeaderAvatar();
+            }
+          }
         }
 
-        // Sinkronisasi Activities, Contents, Plans (termasuk jika cloud kosong [])
         if (Array.isArray(data.activities)) {
           const parsedActs = data.activities.map(a => ({
             ...a,
@@ -1708,6 +2059,13 @@
         }
         if (Array.isArray(data.plans)) {
           localStorage.setItem(KEYS.plans, JSON.stringify(data.plans));
+        }
+        if (Array.isArray(data.notifications)) {
+          const parsedNotifs = data.notifications.map(n => ({
+            ...n,
+            read: n.read === true || n.read === 'true' || n.read === 'TRUE'
+          }));
+          localStorage.setItem(KEYS.notifications, JSON.stringify(parsedNotifs));
         }
 
         if (typeof renderAllActiveViews === 'function') renderAllActiveViews();
@@ -1729,7 +2087,7 @@
         await fetch(CLOUD_API_URL, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ sheet: sheetName, mode: 'replace', rows })
         });
       } catch (err) {
@@ -1764,7 +2122,12 @@
         ]));
       } else if (key === KEYS.users) {
         pushSheetToCloud('Users', data.map(u => [
-          u.id, u.name, u.role, u.label || ''
+          u.id, u.name, u.role, u.label || '', u.photo || ''
+        ]));
+      } else if (key === KEYS.notifications) {
+        pushSheetToCloud('Notifications', data.map(n => [
+          n.id, n.type, n.message, n.byId || '', n.byName || '',
+          n.time || '', n.read ? 'TRUE' : 'FALSE'
         ]));
       }
     };

@@ -770,7 +770,7 @@
   <!-- MODAL: BUAT / EDIT KEGIATAN (KHUSUS ADMIN)               -->
   <!-- ======================================================== -->
   <div id="activityModal" class="fixed inset-0 z-50 hidden bg-alciv-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-pop-in">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-pop-in">
       <div class="px-6 py-4 bg-alciv-800 text-white flex items-center justify-between">
         <h3 id="activityModalTitle" class="font-display font-bold text-lg">Buat Kegiatan Baru</h3>
         <button type="button" onclick="closeActivityModal()" class="text-purple-200 hover:text-white">
@@ -779,7 +779,7 @@
           </svg>
         </button>
       </div>
-      <form onsubmit="submitAdminActivity(event)" class="p-6 space-y-4">
+      <form onsubmit="submitAdminActivity(event)" class="p-6 space-y-4 overflow-y-auto">
         <input type="hidden" id="amId" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -813,6 +813,25 @@
             <option value="Terjadwal">Terjadwal</option>
             <option value="Menunggu Validasi Admin">Menunggu Validasi Admin</option>
           </select>
+        </div>
+
+        <!-- Kelola Crew On-Duty (Khusus Admin) -->
+        <div class="border-t border-purple-100 pt-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-alciv-800 uppercase tracking-wider">Kelola Crew On-Duty</label>
+            <span id="amCrewCount" class="text-[11px] font-bold text-slate-400">0 Crew</span>
+          </div>
+          <div id="amCrewList" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+            <!-- Dirender dinamis oleh JS -->
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+            <select id="amAddCrewSelect" class="sm:col-span-5 px-2.5 py-2 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-xs bg-white">
+            </select>
+            <input id="amAddCrewRole" type="text" placeholder="Peran (misal: Fotografer)" class="sm:col-span-5 px-2.5 py-2 rounded-xl border border-slate-200 focus:border-alciv-600 outline-none text-xs" />
+            <button type="button" onclick="addCrewToModal()" class="sm:col-span-2 py-2 px-2 rounded-xl bg-alciv-700 hover:bg-alciv-800 text-gold-300 text-xs font-bold transition">
+              + Add
+            </button>
+          </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeActivityModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
@@ -1683,14 +1702,82 @@
       }).join('');
     }
 
+    let modalCrews = [];
+
+    function populateModalCrewSelect() {
+      const select = document.getElementById('amAddCrewSelect');
+      if (!select) return;
+      const users = loadLS(KEYS.users, SEED_USERS);
+      select.innerHTML = users.map(u =>
+        `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)} (${escapeHtml(u.id)})</option>`
+      ).join('');
+    }
+
+    function renderModalCrewList() {
+      const list = document.getElementById('amCrewList');
+      const countEl = document.getElementById('amCrewCount');
+      if (!list || !countEl) return;
+      countEl.textContent = `${modalCrews.length} Crew`;
+      if (modalCrews.length === 0) {
+        list.innerHTML = `<p class="text-[11px] text-slate-400 italic py-2 text-center bg-slate-50 rounded-xl">Belum ada crew on-duty. Tambahkan di bawah.</p>`;
+        return;
+      }
+      list.innerHTML = modalCrews.map((c, idx) => `
+        <div class="flex items-center gap-2 bg-alciv-50 border border-purple-100 rounded-xl px-2.5 py-2">
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold text-alciv-900 truncate">${escapeHtml(c.name)} <span class="text-[10px] font-mono text-slate-400">(${escapeHtml(c.crewId || '-')})</span></p>
+            <input
+              type="text"
+              value="${escapeHtml(c.role || '')}"
+              oninput="updateModalCrewRole(${idx}, this.value)"
+              placeholder="Peran / Catatan"
+              class="mt-1 w-full px-2 py-1 rounded-lg border border-purple-200 bg-white text-[11px] focus:border-alciv-600 outline-none"
+            />
+          </div>
+          <button type="button" onclick="removeCrewFromModal(${idx})" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold shrink-0">
+            Hapus
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function updateModalCrewRole(idx, val) {
+      if (modalCrews[idx]) modalCrews[idx].role = val;
+    }
+
+    function addCrewToModal() {
+      const select = document.getElementById('amAddCrewSelect');
+      const roleInput = document.getElementById('amAddCrewRole');
+      if (!select) return;
+      const crewId = select.value;
+      const users = loadLS(KEYS.users, SEED_USERS);
+      const u = users.find(x => String(x.id).toUpperCase() === String(crewId).toUpperCase());
+      if (!u) return;
+      const dateVal = document.getElementById('amDate').value || getTodayISO();
+      modalCrews.push({
+        crewId: u.id,
+        name: u.name,
+        date: dateVal,
+        role: (roleInput && roleInput.value.trim()) ? roleInput.value.trim() : (u.label || 'Crew')
+      });
+      if (roleInput) roleInput.value = '';
+      renderModalCrewList();
+    }
+
+    function removeCrewFromModal(idx) {
+      modalCrews.splice(idx, 1);
+      renderModalCrewList();
+    }
+
     // Modal Buat / Edit Kegiatan (Admin)
     function openActivityModal(editId = null) {
       if (!isAdmin()) return;
       const modal = document.getElementById('activityModal');
+      populateModalCrewSelect();
       if (editId) {
         const a = loadLS(KEYS.activities, SEED_ACTIVITIES).find(x => x.id === editId);
         if (!a) return;
-        document.getElementById('activityModalTitle').textContent = 'Edit Kegiatan & Nilai Project';
+        document.getElementById('activityModalTitle').textContent = 'Edit Kegiatan & Crew On-Duty';
         document.getElementById('amId').value = a.id;
         document.getElementById('amDivision').value = a.division;
         document.getElementById('amDate').value = normalizeDateLocal(a.date);
@@ -1698,6 +1785,7 @@
         document.getElementById('amLocation').value = a.location || '';
         document.getElementById('amValue').value = a.projectValue || 0;
         document.getElementById('amStatus').value = a.status || 'Selesai';
+        modalCrews = JSON.parse(JSON.stringify(Array.isArray(a.crews) ? a.crews : []));
       } else {
         document.getElementById('activityModalTitle').textContent = 'Buat Kegiatan Baru (Admin)';
         document.getElementById('amId').value = '';
@@ -1707,7 +1795,9 @@
         document.getElementById('amLocation').value = '';
         document.getElementById('amValue').value = 0;
         document.getElementById('amStatus').value = 'Terjadwal';
+        modalCrews = [];
       }
+      renderModalCrewList();
       modal.classList.remove('hidden');
     }
 
@@ -1732,8 +1822,12 @@
         const idx = acts.findIndex(a => a.id === id);
         if (idx !== -1) {
           const oldStatus = acts[idx].status;
-          const targetCrews = Array.isArray(acts[idx].crews) ? acts[idx].crews : [];
-          acts[idx] = { ...acts[idx], ...payload };
+          const cleanedCrews = modalCrews.map(c => ({
+            ...c,
+            role: (c.role || '').trim() || 'Crew'
+          }));
+          const targetCrews = cleanedCrews;
+          acts[idx] = { ...acts[idx], ...payload, crews: cleanedCrews };
 
           // Kirim notifikasi ke crew jika kegiatan baru divalidasi oleh Admin
           if (oldStatus === 'Menunggu Validasi Admin' && payload.status !== 'Menunggu Validasi Admin') {
@@ -1755,7 +1849,7 @@
           id: 'act-' + Date.now(),
           ...payload,
           createdBy: currentUser.id,
-          crews: []
+          crews: modalCrews.map(c => ({ ...c, role: (c.role || '').trim() || 'Crew' }))
         });
         showToast('Kegiatan baru berhasil dibuat!');
       }

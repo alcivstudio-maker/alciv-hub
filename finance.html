@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ALCIV HUB — Finance</title>
-  
+  <title>ALCIV HUB — Finance (Rahasia Admin)</title>
+
   <!-- Logo kecil di tab browser (Favicon) -->
   <link rel="icon" type="image/png" href="alciv-finance.png" />
   <link rel="apple-touch-icon" href="alciv-finance.png" />
@@ -14,7 +14,6 @@
   <meta property="og:description" content="Sistem Struk Klien, Penggajian Crew & Rekapan Keuangan ALCIV." />
   <meta property="og:image" content="https://alcivstudio-maker.github.io/alciv-hub/alciv-finance.png" />
   <meta property="og:type" content="website" />
-
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -583,7 +582,7 @@
         <div class="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100">
           <div>
             <h2 class="font-display font-bold text-alciv-900 text-lg sm:text-xl">Rekapan Keuangan &amp; Riwayat</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Tersimpan otomatis di browser &amp; tersinkron ke Google Sheets.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Tersimpan otomatis di browser &amp; tersinkron ke Google Sheets khusus Finance.</p>
           </div>
           <div class="flex p-1 rounded-2xl bg-alciv-50 border border-purple-200 w-full sm:w-auto shrink-0">
             <button id="subTabBtnCrewRecap" type="button" onclick="switchRecapSubTab('crew')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-alciv-700 text-gold-300 shadow">
@@ -726,7 +725,7 @@
 
   <script>
     // ========================================================
-    // KONFIGURASI ADMIN & DAFTAR ID CREW (SINKRON DENGAN HUB)
+    // KONFIGURASI ADMIN & DAFTAR ID CREW (TERPISAH DARI HUB)
     // ========================================================
     const ADMIN_SESSION_KEY = 'alciv_finance_admin_session_v1';
     const HUB_USERS_KEY = 'alciv_hub_users_v2';
@@ -1312,9 +1311,9 @@
     });
   </script>
 
-  <!-- INTEGRASI CLOUD GOOGLE SHEETS (SAMA DENGAN ALCIV HUB) -->
+  <!-- INTEGRASI CLOUD GOOGLE SHEETS TERPISAH (KHUSUS FINANCE) -->
   <script>
-    const FINANCE_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbxmt3nETeW6qB6hqWxnUcc2rYWGYtIDReTh-wbIcThx6AV_8mD-4Fq97vy1sZeVYuY47w/exec';
+    const FINANCE_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbx73EarDIyoU71z3aC5tMqtSPoyS9sYKBLkBpuPadt00mOTWx8GuQ9b3wFcwqeD10EZ2g/exec';
 
     async function syncFinanceFromCloud(manual = false) {
       try {
@@ -1322,11 +1321,7 @@
         if (!res.ok) return;
         const data = await res.json();
 
-        // Sinkronisasi daftar ID Crew dari Cloud (sama dengan ALCIV HUB)
-        if (Array.isArray(data.users) && data.users.length) {
-          localStorage.setItem(HUB_USERS_KEY, JSON.stringify(data.users));
-          populateCrewIdDropdown();
-        }
+        // Terpisah total: tidak lagi menarik data users/ID dari ALCIV HUB
         if (Array.isArray(data.clientRecap)) {
           localStorage.setItem('alciv_studio_client_recap_v1', JSON.stringify(data.clientRecap.map(r => ({
             ...r, totalPay: Number(r.totalPay) || 0
@@ -1341,10 +1336,10 @@
         populateRecapMonthFilters();
         renderCrewRecap();
         renderClientRecap();
-        if (manual) showToast('Rekapan & ID Crew tersinkron dengan Google Sheets!');
+        if (manual) showToast('Rekapan Finance tersinkron dengan Spreadsheet khusus Finance!');
       } catch (err) {
         console.warn('Gagal tarik data cloud:', err);
-        if (manual) showToast('Gagal terhubung ke Google Sheets.');
+        if (manual) showToast('Gagal terhubung ke Google Sheets Finance.');
       }
     }
 
@@ -1353,7 +1348,7 @@
         await fetch(FINANCE_CLOUD_URL, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ sheet: sheetName, mode: 'replace', rows })
         });
       } catch (err) {

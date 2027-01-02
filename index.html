@@ -104,7 +104,7 @@
       border-radius: 999px;
     }
 
-    /* Animasi modal & toast */
+    /* Animasi modal, toast & splash */
     @keyframes popIn {
       from { opacity: 0; transform: scale(0.95) translateY(8px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
@@ -112,9 +112,76 @@
     .animate-pop-in {
       animation: popIn 0.2s ease-out forwards;
     }
+
+    @keyframes splashPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .animate-splash-logo {
+      animation: splashPulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes splashBar {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .animate-splash-bar {
+      animation: splashBar 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    #splashScreen.splash-hide {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ======================================================== -->
+  <!-- SPLASH SCREEN SAPAAN AWAL                                -->
+  <!-- ======================================================== -->
+  <div
+    id="splashScreen"
+    class="fixed inset-0 z-[120] alciv-gradient flex flex-col items-center justify-center px-6 text-center text-white transition-all duration-500"
+  >
+    <div class="relative z-10 max-w-sm w-full flex flex-col items-center animate-pop-in">
+      <div class="w-24 h-24 rounded-3xl bg-alciv-900/80 border-2 border-gold-400 shadow-2xl overflow-hidden flex items-center justify-center mb-5 animate-splash-logo">
+        <img
+          src="alciv-hub.png"
+          alt="ALCIV HUB"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          class="w-full h-full object-cover"
+        />
+        <span class="hidden w-full h-full items-center justify-center font-display font-extrabold text-3xl text-gold-300">
+          A
+        </span>
+      </div>
+
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-gold-400 text-alciv-900 mb-3">
+        ALCIV HUB
+      </span>
+
+      <h2 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-white">
+        Hello <span class="text-gold-300">Alcivers!</span>
+      </h2>
+      <p class="text-xs sm:text-sm text-purple-100 mt-2">
+        Menyiapkan rekapan kegiatan, konten, dan plan divisi...
+      </p>
+
+      <div class="w-52 h-1.5 bg-white/20 rounded-full overflow-hidden mt-6">
+        <div class="h-full bg-gold-400 rounded-full animate-splash-bar"></div>
+      </div>
+
+      <button
+        type="button"
+        onclick="dismissSplashScreen()"
+        class="mt-5 text-[11px] font-semibold text-purple-200 hover:text-gold-300 underline underline-offset-4 transition"
+      >
+        Lewati
+      </button>
+    </div>
+  </div>
 
   <!-- ======================================================== -->
   <!-- TOAST NOTIFICATION (Pengganti alert)                     -->
@@ -878,6 +945,21 @@
 
   <script>
     // ========================================================
+    // SPLASH SCREEN SAPAAN AWAL
+    // ========================================================
+    let splashDismissed = false;
+    function dismissSplashScreen() {
+      if (splashDismissed) return;
+      splashDismissed = true;
+      const splash = document.getElementById('splashScreen');
+      if (!splash) return;
+      splash.classList.add('splash-hide');
+      setTimeout(() => {
+        splash.classList.add('hidden');
+      }, 520);
+    }
+
+    // ========================================================
     // KONSTANTA & KUNCI LOCALSTORAGE (VERSI v2 — RESET BERSIH)
     // ========================================================
     const DIVISIONS = [
@@ -963,9 +1045,7 @@
     function normalizeDateLocal(dateStr) {
       if (!dateStr) return '';
       const s = String(dateStr).trim();
-      // Jika format sudah YYYY-MM-DD (tanpa jam/T), langsung pakai
       if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-      // Jika format ISO UTC dari Google Sheets (misal 2026-12-31T17:00:00.000Z), konversi ke zona waktu lokal (WIB)
       const d = new Date(s);
       if (isNaN(d.getTime())) return s.slice(0, 10);
       const y = d.getFullYear();
@@ -1053,7 +1133,7 @@
       notifs.unshift({
         id: 'ntf-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
         targetId: String(targetId || 'ADMIN').toUpperCase(),
-        type, // 'On-Duty' | 'Konten' | 'Plan' | 'Profil' | 'Validasi'
+        type,
         message,
         byId: currentUser.id,
         byName: currentUser.name,
@@ -1161,10 +1241,8 @@
       const n = notifs.find(x => x.id === notifId);
       if (!n) return;
 
-      // Simpan ID notifikasi; baru ditandai terbaca saat Admin menekan "Simpan Kegiatan"
       pendingNotifIdToRead = notifId;
 
-      // Cari nama kegiatan yang dikutip di dalam pesan notifikasi (di antara tanda kutip "...")
       const msg = String(n.message || '');
       const match = msg.match(/"([^"]+)"/);
       const actName = match ? match[1].trim().toLowerCase() : '';
@@ -1175,7 +1253,6 @@
         target = acts.find(a => String(a.name || '').trim().toLowerCase() === actName);
       }
       if (!target) {
-        // Fallback: cari kegiatan terbaru yang melibatkan byId crew tersebut
         const byId = String(n.byId || '').toUpperCase();
         target = acts.find(a =>
           (String(a.createdBy || '').toUpperCase() === byId) ||
@@ -1276,7 +1353,6 @@
           const sy = (img.height - minSide) / 2;
           ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
 
-          // Kompresi lebih ringan (~2-5 KB) agar pasti muat di 1 sel Google Sheets & localStorage HP
           let dataUrl = canvas.toDataURL('image/jpeg', 0.5);
           if (dataUrl.length > 45000) {
             dataUrl = canvas.toDataURL('image/jpeg', 0.35);
@@ -1485,7 +1561,6 @@
       const cts = loadLS(KEYS.contents, SEED_CONTENTS);
       const pls = loadLS(KEYS.plans, SEED_PLANS);
       const monthsSet = new Set();
-      // Selalu sertakan bulan saat ini (realtime)
       const currentMonthKey = getMonthKey(getTodayISO());
       if (currentMonthKey) monthsSet.add(currentMonthKey);
 
@@ -1740,7 +1815,7 @@
                   <button type="button" onclick="openActivityModal('${a.id}')" class="px-2.5 py-1 rounded-lg bg-alciv-100 hover:bg-alciv-200 text-alciv-800 text-[11px] font-bold transition">
                     Edit
                   </button>
-                  <button type="button" onclick="deleteActivity('${a.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition">
+                  <button type="button" onclick="deleteActivity('${a.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition">
                     Hapus
                   </button>
                 </div>
@@ -1818,7 +1893,6 @@
       renderModalCrewList();
     }
 
-    // Modal Buat / Edit Kegiatan (Admin)
     function openActivityModal(editId = null) {
       if (!isAdmin()) return;
       const modal = document.getElementById('activityModal');
@@ -1879,7 +1953,6 @@
           const targetCrews = cleanedCrews;
           acts[idx] = { ...acts[idx], ...payload, crews: cleanedCrews };
 
-          // Kirim notifikasi ke crew jika kegiatan baru divalidasi oleh Admin
           if (oldStatus === 'Menunggu Validasi Admin' && payload.status !== 'Menunggu Validasi Admin') {
             const uniqueCrewIds = [...new Set(targetCrews.map(c => String(c.crewId || '').toUpperCase()).filter(Boolean))];
             uniqueCrewIds.forEach(cid => {
@@ -1930,7 +2003,6 @@
       showToast('Kegiatan berhasil dihapus.');
     }
 
-    // Modal Hubungkan (Merge) Entri Crew ke Kegiatan Admin
     function openMergeModal(sourceId) {
       const acts = loadLS(KEYS.activities, SEED_ACTIVITIES);
       const source = acts.find(a => a.id === sourceId);
@@ -1969,7 +2041,6 @@
         acts = acts.filter(a => a.id !== sourceId);
         saveLS(KEYS.activities, acts);
 
-        // Kirim notifikasi validasi ke setiap crew yang entrinya digabungkan
         const uniqueCrewIds = [...new Set(mergedCrews.map(c => String(c.crewId || '').toUpperCase()).filter(Boolean))];
         uniqueCrewIds.forEach(cid => {
           if (cid !== 'ADMIN') {
@@ -1989,7 +2060,6 @@
       renderActivitiesView();
     }
 
-    // Export CSV Rekapan Kegiatan
     function exportActivitiesCSV() {
       const data = getFilteredActivities();
       if (data.length === 0) {
@@ -2289,6 +2359,8 @@
           localStorage.removeItem(KEYS.session);
         }
       }
+
+      setTimeout(dismissSplashScreen, 1550);
     });
   </script>
 
@@ -2387,7 +2459,6 @@
       }
     }
 
-    // Auto-refresh otomatis di latar belakang setiap 60 detik saat tab aktif
     setInterval(() => {
       if (currentUser && !document.hidden) {
         syncHubFromCloud(false);
